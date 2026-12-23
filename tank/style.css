@@ -402,15 +402,20 @@ button { font-family: inherit; }
 /* ---------- 撃つボタン（スマホ） ---------- */
 .tk-firebtn { display: none; }
 @media (max-width: 780px) {
-  .tk-pad { right: auto; left: 10px; }
-  .tk-firebtn { display: block; position: absolute; right: 10px; bottom: 30px; }
+  /* 無線が地図の下に続くので、パッド・撃つ・知らせは地図の高さ（幅の 448/704）から位置を決める */
+  .tk-stage { container-type: inline-size; }
+  .tk-pad { right: auto; left: 10px; bottom: auto; top: calc(100cqw * 448 / 704 - 107px); }
+  .tk-firebtn { display: block; position: absolute; right: 10px; top: calc(100cqw * 448 / 704 - 102px); }
   .tk-firebtn button {
     width: 72px; height: 72px; border-radius: var(--r-pill);
     background: rgba(224,57,25,.85); color: #fff; border: 1px solid var(--red);
     font-size: var(--fs-4); font-weight: 800; cursor: pointer;
   }
   .tk-radio { position: static; margin-top: 8px; }
-  .tk-toast { top: auto; bottom: 10px; max-width: calc(100% - 20px); }
+  .tk-toast {
+    top: calc(100cqw * 448 / 704 - 10px); transform: translate(-50%, -100%);
+    max-width: calc(100% - 20px); pointer-events: none;
+  }
   .tk-minimap { width: 72px; height: 48px; }
   .tk-hud-row:nth-child(n+5) { display: none; }
 }

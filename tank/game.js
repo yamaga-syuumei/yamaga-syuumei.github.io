@@ -480,7 +480,7 @@
      ========================================================== */
   var pad = { up: 0, down: 0, left: 0, right: 0, fire: 0 };
 
-  Array.prototype.forEach.call(document.querySelectorAll('#pad button'), function (b) {
+  Array.prototype.forEach.call(document.querySelectorAll('#pad button, #pad-fire button'), function (b) {
     var d = b.dataset.dir;
     function on(e) { e.preventDefault(); pad[d] = 1; }
     function off(e) { e.preventDefault(); pad[d] = 0; }
@@ -1003,6 +1003,7 @@
     bossObjs.forEach(function (b) {
       if (!S.defeated[b.def.id] && S.notes[b.def.id]) dot(b.def.x, b.def.y, '#ff4a2a', 3);
     });
+    pickups.forEach(function (p) { if (p.kind === 'quest') dot(p.x / TILE, p.y / TILE, '#f0c46a', 3); });
     if (fieldMark && !fieldMark.px) dot(fieldMark.x, fieldMark.y, '#f0c46a', 3);
     dot(S.x / TILE, S.y / TILE, '#7fe3a6', 3);
     function dot(x, y, c, s) { mmG.fillStyle = c; mmG.fillRect(x * sx - 1, y * sy - 1, s, s); }
@@ -1058,6 +1059,7 @@
   var Battle = {
     open: function (kind, data) {
       battleOpen = true;
+      toastEl.hidden = true; toastT = 0;   // 荒野を止めると知らせの残り時間も止まるので、先に消す
       G.scene.pause();
       data.kind = kind;
       G.scene.launch('battle', data);
