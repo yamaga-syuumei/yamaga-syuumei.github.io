@@ -643,9 +643,29 @@
     return null;
   }
 
+  // 指には右ボタンが無いので、設備と瓦礫は長押しでメニューを開く
+  let holdT = 0, holdAt = null;
+  function startHold(e, pc) {
+    clearTimeout(holdT);
+    holdAt = null;
+    if (e.pointerType !== 'touch' || placing || !inBoard(pc.x, pc.y)) return;
+    const c = at(pc.x, pc.y);
+    if (!c.node && !c.rock) return;
+    holdAt = { x: pc.x, y: pc.y };
+    holdT = setTimeout(() => {
+      holdAt = null;
+      if (moving && moving.moved) return;
+      moving = null;
+      if (c.node) openMenu('node', { node: c.node }, e.clientX, e.clientY);
+      else if (c.rock) openMenu('rock', { x: pc.x, y: pc.y }, e.clientX, e.clientY);
+    }, 500);
+  }
+  function endHold() { clearTimeout(holdT); holdAt = null; }
+
   function onDown(e) {
     SND.unlock();
     const pc = pointerAt(e);
+    startHold(e, pc);
 
     // 中ボタンはどこでも盤面を掴む
     if (e.button === 1) { e.preventDefault(); startPan(e, pc); return; }
@@ -742,6 +762,7 @@
 
   function onMove(e) {
     const pc = pointerAt(e);
+    if (holdAt && (pc.x !== holdAt.x || pc.y !== holdAt.y)) endHold();
     if (panning) {
       panBy(pc.px - panning.px, pc.py - panning.py);
       const q = pointerAt(e);
@@ -827,6 +848,7 @@
   }
 
   function onUp() {
+    endHold();
     if (panning) { panning = null; cv.style.cursor = zoom > 1 ? 'grab' : 'crosshair'; return; }
     if (moving) {
       const m = moving; moving = null;
