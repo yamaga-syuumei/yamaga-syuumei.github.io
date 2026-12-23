@@ -14,7 +14,7 @@
 <link rel="canonical" href="https://yamaga-syuumei.github.io/sodatsu/">
 <link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=6d6f1f32">
 </head>
 <body>
 <header>
@@ -22,14 +22,17 @@
   <p>AI が毎日1か所だけ改造します。今日は <a id="day" href="diary.html">0日目</a>。</p>
 </header>
 <main id="game">
-  <output id="count" for="push">0</output>
-  <button id="push" type="button">押す</button>
+  <p id="nums"><span>点 <b id="score">0</b></span><span>いちばん <b id="best">0</b></span></p>
+  <canvas id="field" role="img" aria-label="花畑"></canvas>
+  <p id="note" role="status"></p>
+  <button id="push" type="button">長押し</button>
+  <p id="pushes">これまでに <span id="count">0</span> 回押した</p>
 </main>
 <footer>
   <a href="diary.html">日誌</a>
   <a href="/">ヒノガタリへ</a>
 </footer>
-<script src="game.js"></script>
+<script src="game.js?v=449f06ec"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "135398d1756f4c75a2f6c4543d88f05a"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
