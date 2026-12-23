@@ -1416,7 +1416,10 @@
 
     if (state === 'title') drawTitle();
     else if (state === 'over') drawOver();
-    if (overUI) overUI.hidden = (state !== 'over') || (tNow - overT < 0.45);
+    if (overUI) {
+      overUI.hidden = (state !== 'over') || (tNow - overT < 0.45);
+      overUI.style.top = 'calc(50% + ' + (newHigh ? 128 : 108) + 'px)';   // 新記録の行が入ると、ベストの札が下がる
+    }
 
     prof.low += (_t1 - _t0 - prof.low) * 0.05;
     prof.top += (performance.now() - _t1 - prof.top) * 0.05;
