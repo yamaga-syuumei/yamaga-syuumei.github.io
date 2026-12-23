@@ -1,0 +1,80 @@
+/* 形・動き・文字サイズは assets/style.css の :root と同じ値。新しい値を足さず、ここから選ぶ。 */
+:root {
+  --r-1: 4px;
+  --r-2: 14px;
+  --r-pill: 999px;
+  --t: .16s ease-out;
+  --fs-1: 10px;
+  --fs-2: 12px;
+  --fs-3: 14px;
+  --fs-4: 15px;
+  --fs-5: 18px;
+  --fs-6: 24px;
+  --fs-7: 30px;
+
+  --bg: #101418;
+  --panel: #1a2028;
+  --fg: #e6edf5;
+  --dim: #98a2b3;
+  --line: #2a3a4e;
+  --accent: #7fd4ff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--bg);
+  color: var(--fg);
+  font: var(--fs-4)/1.7 "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, system-ui, sans-serif;
+}
+
+a { color: var(--accent); }
+
+header { padding: 24px 16px 0; text-align: center; }
+h1 { margin: 0; font-size: var(--fs-6); }
+header p { margin: 4px 0 0; color: var(--dim); font-size: var(--fs-3); }
+
+main { flex: 1; width: 100%; padding: 24px 16px; }
+
+#game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+#count { font-size: var(--fs-7); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+#push {
+  min-width: 160px;
+  min-height: 56px;
+  border: 1px solid var(--accent);
+  border-radius: var(--r-1);
+  background: var(--accent);
+  color: var(--bg);
+  font: inherit;
+  font-size: var(--fs-5);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--t);
+}
+#push:active { transform: scale(.96); }
+#push:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+footer { padding: 16px; display: flex; gap: 24px; font-size: var(--fs-3); }
+
+.diary { max-width: 640px; }
+.entry { margin-bottom: 16px; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-2); }
+.entry h2 { margin: 0 0 8px; font-size: var(--fs-5); }
+.entry time { margin-left: 8px; color: var(--dim); font-size: var(--fs-2); font-weight: 400; }
+.entry dl { margin: 0; }
+.entry dt { color: var(--dim); font-size: var(--fs-2); }
+.entry dd { margin: 0 0 8px; }
