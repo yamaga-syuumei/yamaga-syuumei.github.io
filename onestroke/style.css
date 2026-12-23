@@ -267,3 +267,8 @@ body.title #btnSound{visibility:visible;z-index:11}
   .of-nums{order:3;flex-basis:100%}
   .of-hint{font-size:var(--fs-2)}
 }
+/* マスと時間は1文字ずつ折れるので、狭い幅では2行に分ける。途中で行数が変わると盤面が動くので、初めから分けておく */
+@media (max-width:480px){
+  .of-stats{flex-direction:column;gap:2px}
+  .of-stat{white-space:nowrap}
+}
