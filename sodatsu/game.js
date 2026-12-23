@@ -1,7 +1,7 @@
-// 保存：localStorage の "sodatsu"。{ count: 押した数, best: いちばんの点, plays: 遊んだ回数 }
+// 保存：localStorage の "sodatsu"。{ count: 押した数, best: いちばんの点, plays: 遊んだ回数, seen: 来たことのあるお客（2進数の各桁が VISITORS の1つ） }
 // 読めない時や形が違う時は、足りない値を 0 で補う。
 const KEY = "sodatsu";
-const state = { count: 0, best: 0, plays: 0 };
+const state = { count: 0, best: 0, plays: 0, seen: 0 };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY));
   for (const k of Object.keys(state)) if (saved && Number.isFinite(saved[k])) state[k] = saved[k];
@@ -20,13 +20,97 @@ const TELL = [13, 32];      // 限界の手前、この大きさの幅のどこ�
 const W = 640, H = 400, GROUND = 340, BUD_Y = 150;
 
 const $ = (id) => document.getElementById(id);
-const cv = $("field"), g = cv.getContext("2d"), push = $("push"), note = $("note");
+const cv = $("field"), push = $("push"), note = $("note");
+let g = cv.getContext("2d");
 const rnd = (a, b) => a + Math.random() * (b - a);
 const slotX = (i) => W * (i + .5) / SEEDS;
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;   // 揺らさず、色と縁だけで知らせる
 
-let garden = [], bits = [], total = 0, seed = null, phase = "ready", t = 0, holding = false, newBest = false, last = 0;
+let garden = [], bits = [], total = 0, seed = null, phase = "ready", t = 0, holding = false, newBest = false, last = 0, rest = 0;   // rest：咲いてから次のつぼみまでの秒数
+
+// 花畑に来るお客。並び順が保存する seen の桁になるので、途中に足さず、入れ替えない。
+// when(花畑, いま咲いた花の番号)：花が1つ決まるたびに調べ、真ならその花畑に来る。n は画面に出る大きさ（破裂は 0）。
+// at(番号)：居場所。draw(時刻)：原点を中心に、およそ半径 15 で描く。
+const tail = (a, k) => a.length >= k ? a.slice(-k) : null;
+const headY = (i) => GROUND - 24 - garden[i].size * 1.35;
+const VISITORS = [
+  { name: "ちょう", hint: "30以上の花を、3本つづける", when: (a) => tail(a, 3)?.every((f) => f.n >= 30),
+    at: (i, c) => [slotX(i - 1) + Math.sin(c * .9) * 20, headY(i - 1) - 34 + Math.sin(c * 2.1) * 10],
+    draw(c) { const w = .55 + .45 * Math.abs(Math.sin(c * 7)); for (const d of [-1, 1]) { oval(d * 8 * w, -4, 8 * w, 9, "#ffd76e"); oval(d * 6 * w, 7, 6 * w, 6, "#ff9f6e"); } oval(0, 0, 2, 10, "#6b5540"); } },
+  { name: "みつばち", hint: "ぎりぎりで咲かせる", when: (a) => a.at(-1).edge,
+    at: (i, c) => [slotX(i) + Math.cos(c * 1.7) * 30, headY(i) + Math.sin(c * 3.4) * 14],
+    draw(c) { const w = 5 + 2 * Math.sin(c * 30); oval(-3, -9, 5, w, "#dff1ff"); oval(5, -9, 5, w, "#dff1ff"); oval(0, 1, 12, 8, "#ffcf3f"); g.fillStyle = "#4a3a20"; g.fillRect(-5, -6, 3, 14); g.fillRect(2, -6, 3, 14); oval(10, 0, 4, 5, "#4a3a20"); } },
+  { name: "かえる", hint: "10〜20の小さい花を、3本", when: (a) => a.filter((f) => f.n >= 10 && f.n <= 20).length >= 3,
+    at: (i, c) => [510, 376 - Math.max(0, Math.sin(c * 2.4)) ** 6 * 14],
+    draw() { oval(-11, 8, 6, 4, "#4fa84f"); oval(11, 8, 6, 4, "#4fa84f"); oval(0, 3, 13, 9, "#6cc75f"); for (const d of [-6, 6]) { oval(d, -6, 5, 5, "#6cc75f"); oval(d, -7, 3, 3, "#fff"); oval(d, -7, 1.5, 1.5, "#222"); } line("#2f6b35", -6, 4, 0, 8, 6, 4); } },
+  { name: "ことり", hint: "90以上の、背の高い花", when: (a) => a.at(-1).n >= 90,
+    at: (i, c) => [slotX(i) + Math.sin(c * 1.4 + i) * 3, headY(i) - 16 - garden[i].size * .24],
+    draw(c) { const y = Math.sin(c * 5) > .8 ? 2 : 0; oval(-13, 3, 8, 3, "#4a8fd0"); oval(0, 3, 12, 10, "#6fb6f0"); oval(-2, 4, 7, 5, "#4a8fd0"); oval(8, -6 + y, 7, 7, "#6fb6f0"); oval(16, -5 + y, 4, 2, "#ffb347"); oval(10, -7 + y, 1.6, 1.6, "#223"); } },
+  { name: "もぐら", hint: "3つ破裂させる", when: (a) => a.filter((f) => !f.n).length >= 3,
+    at: () => [330, 376],
+    draw(c) { const y = Math.sin(c * 1.6) * 2; oval(0, 2 + y, 11, 14, "#8a6b58"); oval(0, -2 + y, 5, 4, "#e8b9a0"); oval(0, -4 + y, 2.5, 2, "#d8606a"); oval(-5, -7 + y, 1.4, 1.4, "#222"); oval(5, -7 + y, 1.4, 1.4, "#222"); oval(0, 14, 17, 6, "#5a4636"); } },
+  { name: "ねこ", hint: "40以上、差10までで4本つづける", when: (a) => { const l = tail(a, 4)?.map((f) => f.n); return l && Math.min(...l) >= 40 && Math.max(...l) - Math.min(...l) <= 10; },
+    at: () => [150, 372],
+    draw(c) { line("#e0a060", -10, 9, -22, 6, -18 + Math.sin(c * 2) * 4, -8, 4); oval(-1, 5, 11, 9, "#e8ac6a"); for (const d of [-1, 1]) { g.fillStyle = "#e8ac6a"; g.beginPath(); g.moveTo(6 + d * 8, -8); g.lineTo(6 + d * 7, -18); g.lineTo(6 + d, -12); g.fill(); } oval(6, -6, 9, 8, "#f0bc80"); oval(3, -7, 1.4, 2, "#223"); oval(10, -7, 1.4, 2, "#223"); oval(6.5, -3, 1.6, 1.2, "#d8606a"); } },
+  { name: "ほたる", hint: "ぎりぎりを、3本", when: (a) => a.filter((f) => f.edge).length >= 3,
+    at: (i, c) => [560 + Math.sin(c * .5) * 26, 70 + Math.sin(c * .8) * 14],
+    draw(c) { for (const [x, y, p] of [[-9, 5, 0], [8, -7, 2], [9, 9, 4]]) { const k = .6 + .4 * Math.sin(c * 2 + p); oval(x, y, 8, 8, `rgba(200,255,120,${k * .35})`); oval(x, y, 3.5, 3.5, "#e4ff9a"); } } },
+  { name: "てんとうむし", hint: "10本ぜんぶ、30以上で咲かせる", when: (a) => a.length === SEEDS && a.every((f) => f.n >= 30),
+    at: (i, c) => [slotX(4), GROUND - 28 + Math.sin(c * .7) * 16],
+    draw() { oval(0, -10, 6, 5, "#2a2a30"); oval(0, 1, 12, 12, "#ec5a4c"); line("#2a2a30", 0, -11, 0, 0, 0, 13); for (const [x, y] of [[-6, -3], [6, -3], [-5, 6], [5, 6]]) oval(x, y, 2.4, 2.4, "#2a2a30"); } },
+];
+const seen = (i) => Math.floor(state.seen / 2 ** i) % 2 === 1;
+let guests = [], picked = -1;   // guests：この花畑に来ているお客 { v, i, born }  picked：条件を見ているお客。-1 なら、まだ来ていない先頭
+
+function visit(result) {
+  const came = [];
+  VISITORS.forEach((v, k) => {
+    if (guests.some((q) => q.v === k) || !v.when(garden)) return;
+    const first = !seen(k);
+    guests.push({ v: k, i: garden.length - 1, born: 0 });
+    if (first) state.seen += 2 ** k;
+    came.push({ name: v.name, first });
+  });
+  if (!came.length) return false;
+  const news = came.filter((c) => c.first);
+  picked = -1;
+  say(`${result}　${(news.length ? news : came).map((c) => c.name).join("と")}が来た！`, "gold");
+  book(); save();
+  return news.length > 0;
+}
+function book() {
+  const k = picked >= 0 ? picked : VISITORS.findIndex((v, i) => !seen(i));
+  $("hint").textContent = k < 0 ? "お客がみんな来た！　さわると条件が見られる" : `${seen(k) ? VISITORS[k].name : "？？？"}：${VISITORS[k].hint}`;
+  [...$("guests").children].forEach((b, i) => {
+    b.className = `${i === k ? "on" : ""} ${guests.some((q) => q.v === i) ? "here" : ""}`;
+    b.setAttribute("aria-label", seen(i) ? VISITORS[i].name : "まだ見ぬお客");
+    b.setAttribute("aria-pressed", i === k);
+    portrait(b.firstChild, i);
+  });
+}
+// お客の絵。まだ来ていないお客は影だけにする。
+function portrait(c, i) {
+  const main = g;
+  g = c.getContext("2d");
+  g.setTransform(2, 0, 0, 2, 44, 44);
+  g.clearRect(-22, -22, 44, 44);
+  VISITORS[i].draw(1);
+  if (!seen(i)) { g.globalCompositeOperation = "source-in"; g.fillStyle = "#4a5a70"; g.fillRect(-22, -22, 44, 44); g.globalCompositeOperation = "source-over"; }
+  g = main;
+}
+VISITORS.forEach((v, i) => {
+  const b = document.createElement("button"), c = document.createElement("canvas");
+  b.type = "button"; c.width = c.height = 88; b.append(c);
+  b.addEventListener("click", (e) => { picked = i; book(); if (e.detail) push.focus({ preventScroll: true }); });
+  $("guests").append(b);
+});
+function guest(q) {
+  const v = VISITORS[q.v], c = calm ? 1 : clock, [x, y] = v.at(q.i, c), k = Math.min(1, q.born / .4);
+  g.save(); g.translate(x, y); g.scale(1.2 * k, 1.2 * k); v.draw(c); g.restore();
+}
+function oval(x, y, rx, ry, color) { g.fillStyle = color; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); }
+function line(color, x1, y1, cx, cy, x2, y2, w = 2) { g.strokeStyle = color; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo(cx, cy, x2, y2); g.stroke(); g.lineCap = "butt"; }
 
 function nextSeed() {
   const kind = KINDS[garden.length < 2 ? 0 : Math.floor(Math.random() * KINDS.length)];
@@ -35,7 +119,7 @@ function nextSeed() {
   phase = "ready"; t = 0;
   say(garden.length ? `${kind.name}　あと${SEEDS - garden.length}つ` : "長押しでふくらむ。破裂する前に、はなす");
 }
-function restart() { garden = []; total = 0; newBest = false; nextSeed(); hud(); }
+function restart() { garden = []; total = 0; newBest = false; guests = []; picked = -1; nextSeed(); hud(); book(); }
 
 function say(text, kind = "") { note.textContent = text; note.className = kind; }
 function hud() {
@@ -68,16 +152,18 @@ function bloom() {
   const edge = seed.size >= seed.limit * EDGE, base = Math.max(1, Math.round(seed.size));
   const points = edge ? base * 2 : base;
   total += points;
-  garden.push({ size: seed.size, kind: seed.kind, edge, born: 0 });
+  garden.push({ size: seed.size, n: base, kind: seed.kind, edge, born: 0 });
   say(edge ? `ぎりぎり！ +${points}` : seed.size >= seed.tell ? `みごと +${points}` : `+${points}　まだふくらんだかも`, edge ? "gold" : "");
   spray(seed.x, seed.y, seed.kind.hue, edge ? 40 : 14);
+  rest = visit(`+${points}`) ? 1.6 : .75;
   phase = "bloom"; t = 0; hud();
 }
 function burst() {
   holding = false;
-  garden.push({ size: 0, kind: seed.kind, born: 0 });
+  garden.push({ size: 0, n: 0, kind: seed.kind, born: 0 });
   say("ぱんっ！ 0点", "bad");
   spray(seed.x, seed.y, seed.kind.hue, 60);
+  rest = visit("ぱんっ！") ? 1.6 : .75;
   phase = "bloom"; t = 0; hud();
 }
 function finish() {
@@ -98,13 +184,14 @@ function spray(x, y, hue, n) {
 function step(dt) {
   t += dt;
   for (const f of garden) f.born += dt;
+  for (const q of guests) q.born += dt;
   bits = bits.filter((b) => (b.life -= dt) > 0);
   for (const b of bits) { b.vy += 420 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += dt * 5; }
   if (phase === "grow") {
     seed.time += dt;
     seed.size += (15 + 13 * seed.time) * seed.kind.speed * dt;
     if (seed.size >= seed.limit) burst();
-  } else if (phase === "bloom" && t > .75) {
+  } else if (phase === "bloom" && t > rest) {
     if (garden.length >= SEEDS) finish(); else { nextSeed(); hud(); }
   }
 }
@@ -155,6 +242,7 @@ function draw() {
   g.fillStyle = "#26352c"; g.fillRect(0, GROUND, W, H - GROUND);
   for (let i = garden.length; i < SEEDS; i++) { g.fillStyle = "#1a2620"; g.beginPath(); g.ellipse(slotX(i), GROUND + 12, 12, 4, 0, 0, 7); g.fill(); }
   garden.forEach(flower);
+  guests.forEach(guest);
   if (phase === "ready" || phase === "grow") bud();
   for (const b of bits) { g.globalAlpha = Math.min(1, b.life * 2); g.fillStyle = `hsl(${b.hue} 80% 70%)`; g.beginPath(); g.ellipse(b.x, b.y, b.r, b.r * .5, b.a, 0, 7); g.fill(); }
   g.globalAlpha = 1;
