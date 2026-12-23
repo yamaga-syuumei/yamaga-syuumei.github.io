@@ -48,7 +48,9 @@ img { image-rendering: pixelated; }
   position: relative; overflow: hidden;
 }
 @media (min-width: 700px) {
+  body { display: flow-root; }
   .sp-frame {
+    height: min(100vh - 2 * max(14px, 2vh), 74vw);
     max-height: 720px; margin-top: max(14px, 2vh); margin-bottom: max(14px, 2vh);
     border: 2px solid var(--line);
   }
@@ -100,8 +102,9 @@ img { image-rendering: pixelated; }
   position: absolute; cursor: pointer; border: 1px solid transparent;
 }
 .sp-hot:hover { border-color: var(--amber); background: rgba(217, 164, 65, .12); }
+/* 絵の上の名札だけ位置を決めて重ねる。窓の中の札は行の流れに並ぶ */
+.sp-stage .sp-tag { position: absolute; pointer-events: none; }
 .sp-tag {
-  position: absolute; pointer-events: none;
   font-size: var(--fs-1); font-weight: 800; letter-spacing: .04em;
   background: rgba(5, 7, 10, .8); border: 1px solid var(--line2);
   padding: 0 5px; color: var(--ink-2); white-space: nowrap;
@@ -574,3 +577,18 @@ img { image-rendering: pixelated; }
 .sp-dmeta { font-size: var(--fs-2); color: var(--amber); font-weight: 800; }
 .sp-dmeta:empty { display: none; }
 .sp-dcount { font-size: var(--fs-1); color: var(--ink-3); }
+
+/* ---------- スマホの縦持ち ----------
+   絵は上に寄せ、窓・結果・タイトルは画面の高さいっぱいを使う。
+   上部は数値とボタンの2段に分ける */
+@media (max-width: 699px) {
+  .sp-frame { height: 100vh; height: 100dvh; }
+  .sp-scene { align-items: flex-start; }
+  .sp-hud { flex-wrap: wrap; gap: 8px; }
+  .sp-hud-item { flex: 1 1 16%; white-space: nowrap; }
+  .sp-hud-item:nth-child(2) { flex-basis: 36%; }
+  .sp-hud-item:nth-child(3) { flex-basis: 28%; }
+}
+
+/* てびきの吹き出しが、結果の一番下の「閉じる」を覆わないようにする */
+body:has(#coach:not([hidden])) .sp-overlay { padding-bottom: 200px; }
