@@ -18,6 +18,7 @@
         </div>
       </div>
       <div id="unity-warning"> </div>
+      <div id="unity-rotate"></div>
       <div id="unity-footer">
         <div id="unity-logo-title-footer"></div>
         <div id="unity-fullscreen-button"></div>
@@ -97,17 +98,34 @@
         document.getElementsByTagName('head')[0].appendChild(meta);
         document.querySelector("#unity-container").className = "unity-mobile";
         canvas.className = "unity-mobile";
+        document.body.className = "mobile";
 
         // To lower canvas resolution on mobile devices to gain some
         // performance, uncomment the following line:
         // config.devicePixelRatio = 1;
 
 
-      } else {
-        // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
-        canvas.style.width = "1280px";
-        canvas.style.height = "720px";
       }
+
+      // 画面の部品は 1280×720 が入る前提で並ぶので、横長の比（16:9 以上）を保って窓に収める
+      var rotate = document.querySelector("#unity-rotate");
+      rotate.textContent = /^ja/i.test(navigator.language) ? "スマホを横にすると、大きく遊べます" : "Rotate your phone to play larger";
+      function fitCanvas() {
+        if (document.fullscreenElement) return; // 全画面の間は Unity が大きさを決める
+        var mobile = document.body.className === "mobile";
+        var w = window.innerWidth, h = window.innerHeight;
+        if (mobile) {
+          rotate.style.display = w < h ? "block" : "none";
+          h = Math.min(h, Math.floor(w * 9 / 16));
+        } else {
+          var s = Math.min(1, w / 1280, (h - 38) / 720); // 38：下の帯の高さ
+          w = Math.floor(1280 * s); h = Math.floor(720 * s);
+        }
+        canvas.style.width = w + "px";
+        canvas.style.height = h + "px";
+      }
+      fitCanvas();
+      window.addEventListener("resize", fitCanvas);
 
       document.querySelector("#unity-loading-bar").style.display = "block";
 
