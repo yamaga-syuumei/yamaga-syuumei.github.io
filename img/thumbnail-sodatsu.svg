@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  <rect width="1200" height="675" fill="#101418"/>
+  <g fill="none" stroke="#3ddc84" stroke-width="16" stroke-linecap="round">
+    <path d="M600 400V250"/>
+  </g>
+  <path d="M600 290C590 215 530 175 450 180C455 255 515 300 600 290Z" fill="#3ddc84"/>
+  <path d="M600 250C605 180 660 135 740 135C740 210 685 260 600 250Z" fill="#7be8a8"/>
+  <rect x="420" y="400" width="360" height="126" rx="12" fill="#7fd4ff"/>
+  <text x="600" y="482" text-anchor="middle" font-family="'Hiragino Kaku Gothic ProN','Yu Gothic',Meiryo,sans-serif" font-size="54" font-weight="700" fill="#101418">押す</text>
+</svg>
