@@ -73,7 +73,9 @@ main { flex: 1; width: 100%; padding: 24px 16px; }
 #pushes { margin: 0; color: var(--dim); font-size: var(--fs-2); font-variant-numeric: tabular-nums; }
 
 #visitors { width: min(100%, 420px); }
-#hint { margin: 0 0 4px; text-align: center; color: var(--dim); font-size: var(--fs-3); }
+#hint, #gift { margin: 0; text-align: center; color: var(--dim); font-size: var(--fs-3); }
+#gift { margin-bottom: 4px; }
+#gift.known { color: var(--fg); }
 #guests { display: flex; gap: 4px; }
 #guests button {
   flex: 1;
