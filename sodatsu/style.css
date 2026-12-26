@@ -76,6 +76,7 @@ main { flex: 1; width: 100%; padding: 24px 16px; }
 #hint, #gift { margin: 0; text-align: center; color: var(--dim); font-size: var(--fs-3); }
 #gift { margin-bottom: 4px; }
 #gift.known { color: var(--fg); }
+#hint.ask { color: var(--gold); font-weight: 700; }
 #guests { display: flex; gap: 4px; }
 #guests button {
   flex: 1;
@@ -94,6 +95,7 @@ main { flex: 1; width: 100%; padding: 24px 16px; }
 }
 #guests button.on { border-color: var(--accent); }
 #guests button.here { border-color: var(--gold); }
+#guests button.go { background: var(--gold); }
 #guests button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 #guests canvas { width: 36px; height: 36px; }
 

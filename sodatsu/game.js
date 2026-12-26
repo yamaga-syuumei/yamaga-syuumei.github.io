@@ -1,7 +1,7 @@
-// 保存：localStorage の "sodatsu"。{ count: 押した数, best: いちばんの点, plays: 遊んだ回数, seen: 来たことのあるお客（2進数の各桁が VISITORS の1つ） }
+// 保存：localStorage の "sodatsu"。{ count: 押した数, best: いちばんの点, plays: 遊んだ回数, seen: 来たことのあるお客（2進数の各桁が VISITORS の1つ）, friend: 次の花畑に連れていくお客の番号 + 1（0 はなし） }
 // 読めない時や形が違う時は、足りない値を 0 で補う。
 const KEY = "sodatsu";
-const state = { count: 0, best: 0, plays: 0, seen: 0 };
+const state = { count: 0, best: 0, plays: 0, seen: 0, friend: 0 };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY));
   for (const k of Object.keys(state)) if (saved && Number.isFinite(saved[k])) state[k] = saved[k];
@@ -32,15 +32,16 @@ let garden = [], bits = [], total = 0, seed = null, phase = "ready", t = 0, hold
 // 花畑に来るお客。並び順が保存する seen の桁になるので、途中に足さず、入れ替えない。
 // when(花畑, いま咲いた花の番号)：花が1つ決まるたびに調べ、真ならその花畑に来る。n は画面に出る大きさ（破裂は 0）。
 // gift：手伝いの説明。来た次の花から、その花畑が終わるまで働く。bonus(花, 1つ前の花, ふくらんだ大きさ)：足す点  edge：EDGE の代わりの割合  slow：震え始めてからの速さの倍率  arrive：来た時に足す点
+// perch：連れてきた時は、花のそばではなく、とまり木にいる。
 // at(番号)：居場所。draw(時刻)：原点を中心に、およそ半径 15 で描く。
 const tail = (a, k) => a.length >= k ? a.slice(-k) : null;
 const headY = (i) => GROUND - 24 - garden[i].size * 1.35;
 const VISITORS = [
-  { name: "ちょう", hint: "30以上の花を、3本つづける", gift: "花が咲くたび +10", bonus: (f) => f.n ? 10 : 0,
+  { name: "ちょう", perch: true, hint: "30以上の花を、3本つづける", gift: "花が咲くたび +10", bonus: (f) => f.n ? 10 : 0,
     when: (a) => tail(a, 3)?.every((f) => f.n >= 30),
     at: (i, c) => [slotX(i - 1) + Math.sin(c * .9) * 20, headY(i - 1) - 34 + Math.sin(c * 2.1) * 10],
     draw(c) { const w = .55 + .45 * Math.abs(Math.sin(c * 7)); for (const d of [-1, 1]) { oval(d * 8 * w, -4, 8 * w, 9, "#ffd76e"); oval(d * 6 * w, 7, 6 * w, 6, "#ff9f6e"); } oval(0, 0, 2, 10, "#6b5540"); } },
-  { name: "みつばち", hint: "ぎりぎりで咲かせる", gift: "ぎりぎりになる幅が、2倍に広がる", edge: .8,
+  { name: "みつばち", perch: true, hint: "ぎりぎりで咲かせる", gift: "ぎりぎりになる幅が、2倍に広がる", edge: .8,
     when: (a) => a.at(-1).edge,
     at: (i, c) => [slotX(i) + Math.cos(c * 1.7) * 30, headY(i) + Math.sin(c * 3.4) * 14],
     draw(c) { const w = 5 + 2 * Math.sin(c * 30); oval(-3, -9, 5, w, "#dff1ff"); oval(5, -9, 5, w, "#dff1ff"); oval(0, 1, 12, 8, "#ffcf3f"); g.fillStyle = "#4a3a20"; g.fillRect(-5, -6, 3, 14); g.fillRect(2, -6, 3, 14); oval(10, 0, 4, 5, "#4a3a20"); } },
@@ -48,7 +49,7 @@ const VISITORS = [
     when: (a) => a.filter((f) => f.n >= 10 && f.n <= 20).length >= 3,
     at: (i, c) => [510, 376 - Math.max(0, Math.sin(c * 2.4)) ** 6 * 14],
     draw() { oval(-11, 8, 6, 4, "#4fa84f"); oval(11, 8, 6, 4, "#4fa84f"); oval(0, 3, 13, 9, "#6cc75f"); for (const d of [-6, 6]) { oval(d, -6, 5, 5, "#6cc75f"); oval(d, -7, 3, 3, "#fff"); oval(d, -7, 1.5, 1.5, "#222"); } line("#2f6b35", -6, 4, 0, 8, 6, 4); } },
-  { name: "ことり", hint: "90以上の、背の高い花", gift: "震え始めてから、ゆっくりふくらむ", slow: .5,
+  { name: "ことり", perch: true, hint: "90以上の、背の高い花", gift: "震え始めてから、ゆっくりふくらむ", slow: .5,
     when: (a) => a.at(-1).n >= 90,
     at: (i, c) => [slotX(i) + Math.sin(c * 1.4 + i) * 3, headY(i) - 16 - garden[i].size * .24],
     draw(c) { const y = Math.sin(c * 5) > .8 ? 2 : 0; oval(-13, 3, 8, 3, "#4a8fd0"); oval(0, 3, 12, 10, "#6fb6f0"); oval(-2, 4, 7, 5, "#4a8fd0"); oval(8, -6 + y, 7, 7, "#6fb6f0"); oval(16, -5 + y, 4, 2, "#ffb347"); oval(10, -7 + y, 1.6, 1.6, "#223"); } },
@@ -64,15 +65,29 @@ const VISITORS = [
     when: (a) => a.filter((f) => f.edge).length >= 3,
     at: (i, c) => [560 + Math.sin(c * .5) * 26, 70 + Math.sin(c * .8) * 14],
     draw(c) { for (const [x, y, p] of [[-9, 5, 0], [8, -7, 2], [9, 9, 4]]) { const k = .6 + .4 * Math.sin(c * 2 + p); oval(x, y, 8, 8, `rgba(200,255,120,${k * .35})`); oval(x, y, 3.5, 3.5, "#e4ff9a"); } } },
-  { name: "てんとうむし", hint: "10本ぜんぶ、30以上で咲かせる", gift: "来た時に +100", arrive: 100,
+  { name: "てんとうむし", perch: true, hint: "10本ぜんぶ、30以上で咲かせる", gift: "来た時に +100", arrive: 100,
     when: (a) => a.length === SEEDS && a.every((f) => f.n >= 30),
     at: (i, c) => [slotX(4), GROUND - 28 + Math.sin(c * .7) * 16],
     draw() { oval(0, -10, 6, 5, "#2a2a30"); oval(0, 1, 12, 12, "#ec5a4c"); line("#2a2a30", 0, -11, 0, 0, 0, 13); for (const [x, y] of [[-6, -3], [6, -3], [-5, 6], [5, 6]]) oval(x, y, 2.4, 2.4, "#2a2a30"); } },
 ];
 const seen = (i) => Math.floor(state.seen / 2 ** i) % 2 === 1;
-let guests = [], picked = -1, fresh = -1;   // guests：この花畑に来ているお客 { v, i, born, plus: 足した点, pop: 足してからの秒数 }  picked：選んで見ているお客  fresh：いま来たお客。どちらも -1 なら、まだ来ていない先頭を見せる
+let guests = [], picked = -1, fresh = -1;   // guests：この花畑に来ているお客 { v, i, born, plus: 足した点, pop: 足してからの秒数, along: 連れてきたお客なら true }  picked：選んで見ているお客  fresh：いま来たお客。どちらも -1 なら、まだ来ていない先頭を見せる
 
 const helper = (key, none) => { const q = guests.find((q) => VISITORS[q.v][key]); return q ? VISITORS[q.v][key] : none; };
+// 花畑が終わると、その花畑で新しく来たお客から1ぴきを選んで、次の花畑の初めから手伝ってもらえる。連れてきたお客は、その花畑が終わると帰る。
+const PERCH = [84, 48];
+const choices = () => phase === "end" ? guests.filter((q) => !q.along) : [];
+const along = () => guests.find((q) => q.along);
+function choose(k) { state.friend = k + 1; picked = k; hud(); book(); save(); }
+function bring() {
+  const k = state.friend - 1, v = VISITORS[k];
+  if (!v || !seen(k)) { state.friend = 0; return; }
+  const q = { v: k, i: -1, born: 0, plus: 0, pop: 9, along: true };
+  guests.push(q);
+  if (v.arrive) total += plus(q, v.arrive);
+  fresh = k;
+  say(`${v.name}といっしょ！`, "gold");
+}
 function plus(q, n) { q.plus = n; q.pop = 0; return n; }
 function help(size) {
   const f = garden.at(-1), prev = garden.at(-2);
@@ -105,10 +120,20 @@ function book() {
   $("hint").textContent = k < 0 ? "お客がみんな来た！" : `${seen(k) ? VISITORS[k].name : "？？？"}：${VISITORS[k].hint}`;
   $("gift").textContent = k < 0 ? "さわると、条件と手伝いが見られる" : `手伝い：${seen(k) ? VISITORS[k].gift : "来るまでひみつ"}`;
   $("gift").className = k >= 0 && seen(k) ? "known" : "";
+  const can = choices(), old = phase === "end" && along(), left = old ? `${VISITORS[old.v].name}は帰る。` : "";
+  $("hint").className = can.length && !state.friend ? "ask" : "";
+  const asking = picked < 0 && (can.length > 0 || !!old);
+  if (asking) {
+    $("hint").textContent = can.length ? `${left}次の花畑に、だれを連れていく？` : `${left}ほかのお客は、来なかった`;
+    $("gift").textContent = can.length ? "金色の枠のお客を、1ぴき選べる" : "次は、だれが来るかな";
+    $("gift").className = "";
+  } else if (can.length && picked === state.friend - 1) {
+    $("hint").textContent = `${VISITORS[k].name}を、次の花畑に連れていく`;
+  }
   [...$("guests").children].forEach((b, i) => {
-    b.className = `${i === k ? "on" : ""} ${guests.some((q) => q.v === i) ? "here" : ""}`;
+    b.className = `${i === k && !asking ? "on" : ""} ${(phase === "end" ? can : guests).some((q) => q.v === i) ? "here" : ""} ${phase === "end" && i === state.friend - 1 ? "go" : ""}`;
     b.setAttribute("aria-label", seen(i) ? VISITORS[i].name : "まだ見ぬお客");
-    b.setAttribute("aria-pressed", i === k);
+    b.setAttribute("aria-pressed", i === k && !asking);
     portrait(b.firstChild, i);
   });
 }
@@ -125,11 +150,17 @@ function portrait(c, i) {
 VISITORS.forEach((v, i) => {
   const b = document.createElement("button"), c = document.createElement("canvas");
   b.type = "button"; c.width = c.height = 88; b.append(c);
-  b.addEventListener("click", (e) => { picked = i; book(); if (e.detail) push.focus({ preventScroll: true }); });
+  b.addEventListener("click", (e) => { if (choices().some((q) => q.v === i)) choose(i); else { picked = i; book(); } if (e.detail) push.focus({ preventScroll: true }); });
   $("guests").append(b);
 });
+function spot(q) { const v = VISITORS[q.v]; return q.along && v.perch ? PERCH : v.at(q.i, calm ? 1 : clock); }
 function guest(q) {
-  const v = VISITORS[q.v], c = calm ? 1 : clock, [x, y] = v.at(q.i, c), k = Math.min(1, q.born / .4), hop = calm ? 0 : Math.max(0, 1 - q.pop / .5);
+  const v = VISITORS[q.v], c = calm ? 1 : clock, [x, y] = spot(q), k = Math.min(1, q.born / .4), hop = calm ? 0 : Math.max(0, 1 - q.pop / .5);
+  if (phase === "end" && !q.along) {
+    const go = q.v === state.friend - 1;
+    if (go) oval(x, y, 30, 30, "rgba(255,215,110,.35)");
+    g.strokeStyle = "#ffd76e"; g.lineWidth = go ? 4 : 2; g.beginPath(); g.arc(x, y, 30, 0, 7); g.stroke();
+  }
   g.save(); g.translate(x, y - Math.sin(hop * Math.PI) * 14); g.scale(1.2 * k, 1.2 * k); v.draw(c); g.restore();
   if (q.pop < 1.2) {
     g.globalAlpha = Math.min(1, (1.2 - q.pop) * 3);
@@ -150,14 +181,14 @@ function nextSeed() {
   phase = "ready"; t = 0;
   say(garden.length ? `${kind.name}　あと${SEEDS - garden.length}つ` : "長押しでふくらむ。破裂する前に、はなす");
 }
-function restart() { garden = []; total = 0; newBest = false; guests = []; picked = fresh = -1; nextSeed(); hud(); book(); }
+function restart() { garden = []; total = 0; newBest = false; guests = []; picked = fresh = -1; nextSeed(); bring(); hud(); book(); }
 
 function say(text, kind = "") { note.textContent = text; note.className = kind; }
 function hud() {
   $("score").textContent = total.toLocaleString("ja-JP");
   $("best").textContent = state.best.toLocaleString("ja-JP");
   $("count").textContent = state.count.toLocaleString("ja-JP");
-  push.textContent = phase === "end" ? "もう一度" : phase === "grow" ? "はなす" : "長押し";
+  push.textContent = phase === "end" ? (state.friend ? `${VISITORS[state.friend - 1].name}と、もう一度` : "もう一度") : phase === "grow" ? "はなす" : "長押し";
 }
 
 function down() {
@@ -200,12 +231,12 @@ function burst() {
   phase = "bloom"; t = 0; hud();
 }
 function finish() {
-  phase = "end"; t = 0; state.plays++;
+  phase = "end"; t = 0; state.plays++; state.friend = 0; picked = fresh = -1;
   newBest = total > state.best;
   if (newBest) state.best = total;
   const bloomed = garden.filter((f) => f.size).length, edges = garden.filter((f) => f.edge).length;
   say(`${newBest ? "いちばんの花畑！　" : ""}${bloomed}本咲いた${edges ? `　ぎりぎり${edges}本` : ""}`, newBest ? "gold" : "");
-  hud(); save();
+  hud(); book(); save();
 }
 function spray(x, y, hue, n) {
   for (let i = 0; i < n; i++) {
@@ -275,6 +306,7 @@ function draw() {
   g.fillStyle = "#26352c"; g.fillRect(0, GROUND, W, H - GROUND);
   for (let i = garden.length; i < SEEDS; i++) { g.fillStyle = "#1a2620"; g.beginPath(); g.ellipse(slotX(i), GROUND + 12, 12, 4, 0, 0, 7); g.fill(); }
   garden.forEach(flower);
+  if (guests.some((q) => q.along && VISITORS[q.v].perch)) { line("#6b5540", 0, 84, 60, 62, 124, 68, 6); oval(118, 60, 9, 4, "#4f9a5c"); oval(30, 86, 9, 4, "#4f9a5c"); }
   guests.forEach(guest);
   if (phase === "ready" || phase === "grow") bud();
   for (const b of bits) { g.globalAlpha = Math.min(1, b.life * 2); g.fillStyle = `hsl(${b.hue} 80% 70%)`; g.beginPath(); g.ellipse(b.x, b.y, b.r, b.r * .5, b.a, 0, 7); g.fill(); }
@@ -289,8 +321,15 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+// 連れていくお客を選べる間は、花畑をさわっても次を始めず、いちばん近いお客を選ぶ。
+function touch(e) {
+  const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W, y = (e.clientY - b.top) / b.height * H;
+  const far = (q) => { const [a, c] = spot(q); return Math.hypot(a - x, c - y); };
+  const near = choices().sort((a, c) => far(a) - far(c))[0];
+  if (far(near) < 60) choose(near.v);
+}
 for (const el of [push, cv]) {
-  el.addEventListener("pointerdown", (e) => { if (e.button) return; e.preventDefault(); push.focus({ preventScroll: true }); down(); });
+  el.addEventListener("pointerdown", (e) => { if (e.button) return; e.preventDefault(); push.focus({ preventScroll: true }); if (el === cv && choices().length) touch(e); else down(); });
   el.addEventListener("contextmenu", (e) => e.preventDefault());
 }
 addEventListener("pointerup", up);
