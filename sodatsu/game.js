@@ -1,7 +1,7 @@
-// 保存：localStorage の "sodatsu"。{ count: 押した数, best: いちばんの点, plays: 遊んだ回数, seen: 来たことのあるお客（2進数の各桁が VISITORS の1つ）, friend: 次の花畑に連れていくお客の番号 + 1（0 はなし） }
+// 保存：localStorage の "sodatsu"。{ count: 押した数, best: いちばんの点, plays: 遊んだ回数, seen: 来たことのあるお客（2進数の各桁が VISITORS の1つ）, friend: 次の花畑に連れていくお客の番号 + 1（0 はなし）, mute: 音を消すなら 1 }
 // 読めない時や形が違う時は、足りない値を 0 で補う。
 const KEY = "sodatsu";
-const state = { count: 0, best: 0, plays: 0, seen: 0, friend: 0 };
+const state = { count: 0, best: 0, plays: 0, seen: 0, friend: 0, mute: 0 };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY));
   for (const k of Object.keys(state)) if (saved && Number.isFinite(saved[k])) state[k] = saved[k];
@@ -24,6 +24,61 @@ const cv = $("field"), push = $("push"), note = $("note");
 let g = cv.getContext("2d");
 const rnd = (a, b) => a + Math.random() * (b - a);
 const slotX = (i) => W * (i + .5) / SEEDS;
+
+// 音：すべてコードで鳴らす。操作があるまで鳴らさない。つぼみの大きさが、そのまま花の音の高さになる。
+const SCALE = [0, 2, 4, 7, 9];
+const pitch = (size) => { const d = Math.min(15, Math.floor(size / 9)); return 220 * 2 ** (Math.floor(d / 5) + SCALE[d % 5] / 12); };
+let ac = null, out, tone, toneGain, noise, humming = false;
+function build(context) {
+  ac = context;
+  out = ac.createGain(); out.gain.value = state.mute ? 0 : .5;
+  out.connect(ac.createDynamicsCompressor()).connect(ac.destination);
+  toneGain = ac.createGain(); toneGain.gain.value = 0; toneGain.connect(out);
+  tone = ac.createOscillator(); tone.type = "triangle"; tone.connect(toneGain); tone.start();
+  noise = ac.createBuffer(1, Math.round(ac.sampleRate * .3), ac.sampleRate);
+  const d = noise.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = rnd(-1, 1) * (1 - i / d.length) ** 3;
+}
+function wake() {
+  if (state.mute) return;
+  if (!ac) { const Context = window.AudioContext || window.webkitAudioContext; if (!Context) return; build(new Context()); }
+  if (ac.state !== "running") ac.resume().catch(() => {});
+}
+// 音を出す準備が 0.3 秒より遅れたら、その音は鳴らさない。
+function sound(play) {
+  if (!ac || state.mute) return;
+  if (ac.state === "running") { play(ac.currentTime); return; }
+  const asked = performance.now();
+  ac.resume().then(() => { if (performance.now() - asked < 300) play(ac.currentTime); }).catch(() => {});
+}
+function ring(freq, at, loud) {
+  for (const [times, k] of [[1, 1], [2, .35], [3, .12]]) {
+    const o = ac.createOscillator(), v = ac.createGain(), end = at + 1.1 / times;
+    o.frequency.value = freq * times;
+    v.gain.setValueAtTime(.0001, at); v.gain.linearRampToValueAtTime(loud * k, at + .006); v.gain.exponentialRampToValueAtTime(.0001, end);
+    o.connect(v).connect(out); o.start(at); o.stop(end);
+  }
+}
+function ringFlower(f, at) {
+  ring(pitch(f.size), at, .4);
+  if (f.edge) { ring(pitch(f.size) * 1.5, at + .05, .14); ring(pitch(f.size) * 2, at + .1, .14); }
+}
+function pop(at) {
+  const s = ac.createBufferSource(), v = ac.createGain(), o = ac.createOscillator(), w = ac.createGain();
+  s.buffer = noise; v.gain.value = .9; s.connect(v).connect(out); s.start(at);
+  o.frequency.setValueAtTime(180, at); o.frequency.exponentialRampToValueAtTime(50, at + .2);
+  w.gain.setValueAtTime(.8, at); w.gain.exponentialRampToValueAtTime(.0001, at + .25);
+  o.connect(w).connect(out); o.start(at); o.stop(at + .25);
+}
+// 押している間の音。ふくらむほど高くなり、震え始めると細かく途切れる。
+function hum() {
+  const on = phase === "grow" && !state.mute;
+  if (!ac || (!on && !humming)) return;
+  humming = on;
+  const at = ac.currentTime;
+  toneGain.gain.setTargetAtTime(!on ? 0 : seed.size < seed.tell ? .16 : Math.sin(seed.time * 60) > 0 ? .24 : .04, at, .012);
+  if (on) tone.frequency.setTargetAtTime(pitch(seed.size), at, .01);
+}
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;   // 揺らさず、色と縁だけで知らせる
 
@@ -112,6 +167,7 @@ function visit(result) {
   const news = came.filter((c) => c.first);
   picked = -1; fresh = (news[0] ?? came[0]).k;
   say(`${result}　${(news.length ? news : came).map((c) => c.name).join("と")}が来た！`, "gold");
+  sound((at) => { ring(660, at + .22, .12); ring(880, at + .32, .12); });
   book(); save();
   return news.length > 0;
 }
@@ -181,7 +237,7 @@ function nextSeed() {
   phase = "ready"; t = 0;
   say(garden.length ? `${kind.name}　あと${SEEDS - garden.length}つ` : "長押しでふくらむ。破裂する前に、はなす");
 }
-function restart() { garden = []; total = 0; newBest = false; guests = []; picked = fresh = -1; nextSeed(); bring(); hud(); book(); }
+function restart() { garden = []; tune = 0; strum = -1; strummed = false; total = 0; newBest = false; guests = []; picked = fresh = -1; nextSeed(); bring(); hud(); book(); }
 
 function say(text, kind = "") { note.textContent = text; note.className = kind; }
 function hud() {
@@ -212,7 +268,8 @@ function up() {
 
 function bloom() {
   const edge = seed.size >= seed.limit * helper("edge", EDGE), base = Math.max(1, Math.round(seed.size));
-  garden.push({ size: seed.size, n: base, kind: seed.kind, edge, born: 0 });
+  garden.push({ size: seed.size, n: base, kind: seed.kind, edge, born: 0, rung: 9 });
+  sound((at) => ringFlower(garden.at(-1), at));
   const points = (edge ? base * 2 : base) + help(seed.size);
   total += points;
   say(edge ? `ぎりぎり！ +${points}` : seed.size >= seed.tell ? `みごと +${points}` : `+${points}　まだふくらんだかも`, edge ? "gold" : "");
@@ -222,7 +279,8 @@ function bloom() {
 }
 function burst() {
   holding = false;
-  garden.push({ size: 0, n: 0, kind: seed.kind, born: 0 });
+  garden.push({ size: 0, n: 0, kind: seed.kind, born: 0, rung: 9 });
+  sound(pop);
   const points = help(seed.size), text = points ? `ぱんっ！ +${points}` : "ぱんっ！ 0点";
   total += points;
   say(text, "bad");
@@ -238,6 +296,21 @@ function finish() {
   say(`${newBest ? "いちばんの花畑！　" : ""}${bloomed}本咲いた${edges ? `　ぎりぎり${edges}本` : ""}`, newBest ? "gold" : "");
   hud(); book(); save();
 }
+// 終わった花畑は、左から1本ずつ鳴る。そのあとは、なぞって鳴らせる。破裂した所は鳴らない。
+const TUNE_START = .6, TUNE_STEP = .2;
+let tune = 0, strum = -1, strummed = false;   // tune：次に鳴らす花の番号  strum：なぞっている花の番号（-1 はなし）  strummed：この花畑をなぞったことがあるか
+function pluck(i) {
+  const f = garden[i];
+  if (!f?.size) return;
+  f.rung = 0;
+  sound((at) => ringFlower(f, at));
+}
+function slide(i) {
+  if (i === strum) return;
+  const d = Math.sign(i - strum);
+  if (strum < 0) pluck(i); else for (let k = strum + d; k !== i + d; k += d) pluck(k);
+  strum = i; strummed = true; tune = SEEDS;
+}
 function spray(x, y, hue, n) {
   for (let i = 0; i < n; i++) {
     const a = rnd(0, Math.PI * 2), v = rnd(60, 260);
@@ -247,7 +320,7 @@ function spray(x, y, hue, n) {
 
 function step(dt) {
   t += dt;
-  for (const f of garden) f.born += dt;
+  for (const f of garden) { f.born += dt; f.rung += dt; }
   for (const q of guests) { q.born += dt; q.pop += dt; }
   bits = bits.filter((b) => (b.life -= dt) > 0);
   for (const b of bits) { b.vy += 420 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += dt * 5; }
@@ -257,7 +330,7 @@ function step(dt) {
     if (seed.size >= seed.limit) burst();
   } else if (phase === "bloom" && t > rest) {
     if (garden.length >= SEEDS) finish(); else { nextSeed(); hud(); }
-  }
+  } else if (phase === "end" && tune < SEEDS && t > TUNE_START + tune * TUNE_STEP) pluck(tune++);
 }
 
 function petals(x, y, r, n, hue, light, turn = 0) {
@@ -276,12 +349,13 @@ function flower(f, i) {
     g.beginPath(); g.moveTo(x, GROUND); g.quadraticCurveTo(x, GROUND - 14, x + 9 * ease, GROUND - 12); g.stroke();
     return;
   }
-  const h = (24 + f.size * 1.35) * ease, r = (7 + f.size * .24) * ease, sway = Math.sin(clock * 1.4 + i) * 3;
+  const h = (24 + f.size * 1.35) * ease, r = (7 + f.size * .24) * ease, lit = Math.max(0, 1 - f.rung / .5), sway = Math.sin(clock * 1.4 + i) * 3 + (calm ? 0 : Math.sin(f.rung * 25) * lit * 8);
   g.strokeStyle = "#4f9a5c"; g.lineWidth = 4;
   g.beginPath(); g.moveTo(x, GROUND); g.quadraticCurveTo(x, GROUND - h * .6, x + sway, GROUND - h); g.stroke();
   g.fillStyle = "#4f9a5c";
   g.beginPath(); g.ellipse(x + 8, GROUND - h * .35, 9 * ease, 4 * ease, -.6, 0, 7); g.fill();
   const y = GROUND - h;
+  if (lit) oval(x + sway, y, r * 2, r * 2, `rgba(255,255,255,${lit * .35})`);
   if (f.edge) { g.fillStyle = "rgba(255,215,110,.25)"; g.beginPath(); g.arc(x + sway, y, r * 1.6, 0, 7); g.fill(); petals(x + sway, y, r * 1.25, f.kind.petals, 45, 65, .3); }
   petals(x + sway, y, r, f.kind.petals, f.kind.hue, 70);
   g.fillStyle = "#ffe08a"; g.beginPath(); g.arc(x + sway, y, r * .3, 0, 7); g.fill();
@@ -309,6 +383,10 @@ function draw() {
   if (guests.some((q) => q.along && VISITORS[q.v].perch)) { line("#6b5540", 0, 84, 60, 62, 124, 68, 6); oval(118, 60, 9, 4, "#4f9a5c"); oval(30, 86, 9, 4, "#4f9a5c"); }
   guests.forEach(guest);
   if (phase === "ready" || phase === "grow") bud();
+  if (phase === "end" && tune >= SEEDS && !strummed && garden.some((f) => f.size)) {
+    g.fillStyle = "#e6edf5"; g.font = "700 24px system-ui, sans-serif"; g.textAlign = "center";
+    g.fillText(state.mute ? "花をなぞると、ゆれる" : "花をなぞると、鳴る", W / 2, 36);
+  }
   for (const b of bits) { g.globalAlpha = Math.min(1, b.life * 2); g.fillStyle = `hsl(${b.hue} 80% 70%)`; g.beginPath(); g.ellipse(b.x, b.y, b.r, b.r * .5, b.a, 0, 7); g.fill(); }
   g.globalAlpha = 1;
 }
@@ -317,27 +395,33 @@ function fit() { const d = Math.min(2, devicePixelRatio || 1); cv.width = Math.r
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000 || 0);
   last = now; clock += dt;
-  step(dt); draw();
+  step(dt); draw(); hum();
   requestAnimationFrame(frame);
 }
 
-// 連れていくお客を選べる間は、花畑をさわっても次を始めず、いちばん近いお客を選ぶ。
+// 終わった花畑をさわっても、次は始めない。近くに選べるお客がいれば選び、いなければ花を鳴らす。
+const place = (e) => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H]; };
+const under = (x) => Math.max(0, Math.min(SEEDS - 1, Math.floor(x / W * SEEDS)));
 function touch(e) {
-  const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W, y = (e.clientY - b.top) / b.height * H;
+  const [x, y] = place(e);
   const far = (q) => { const [a, c] = spot(q); return Math.hypot(a - x, c - y); };
   const near = choices().sort((a, c) => far(a) - far(c))[0];
-  if (far(near) < 60) choose(near.v);
+  if (near && far(near) < 44) choose(near.v); else slide(under(x));
 }
 for (const el of [push, cv]) {
-  el.addEventListener("pointerdown", (e) => { if (e.button) return; e.preventDefault(); push.focus({ preventScroll: true }); if (el === cv && choices().length) touch(e); else down(); });
+  el.addEventListener("pointerdown", (e) => { if (e.button) return; e.preventDefault(); $("options").open = false; push.focus({ preventScroll: true }); wake(); if (el === cv && phase === "end") touch(e); else down(); });
   el.addEventListener("contextmenu", (e) => e.preventDefault());
 }
-addEventListener("pointerup", up);
-addEventListener("pointercancel", up);
+cv.addEventListener("pointermove", (e) => { if (strum >= 0 && phase === "end") slide(under(place(e)[0])); });
+addEventListener("pointerup", () => { strum = -1; if (ac || holding) wake(); up(); });
+addEventListener("pointercancel", () => { strum = -1; up(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { up(); hum(); } });
 addEventListener("blur", up);
-push.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat) down(); } });
+push.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat) { wake(); down(); } } });
 push.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); up(); } });
 addEventListener("resize", fit);
+$("sound").checked = !state.mute;
+$("sound").addEventListener("change", (e) => { state.mute = e.target.checked ? 0 : 1; save(); wake(); if (out) out.gain.value = state.mute ? 0 : .5; });
 
 fit(); restart();
 requestAnimationFrame(frame);

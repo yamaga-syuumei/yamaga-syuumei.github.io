@@ -44,6 +44,13 @@ header p { margin: 4px 0 0; color: var(--dim); font-size: var(--fs-3); }
 
 main { flex: 1; width: 100%; padding: 24px 16px; }
 
+#options { position: absolute; top: 8px; right: 8px; z-index: 1; }
+#options summary { width: 44px; height: 44px; margin-left: auto; display: flex; align-items: center; justify-content: center; border-radius: var(--r-1); color: var(--dim); cursor: pointer; list-style: none; }
+#options summary::-webkit-details-marker { display: none; }
+#options summary:focus-visible { outline: 2px solid var(--fg); }
+#options label { min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-1); font-size: var(--fs-3); cursor: pointer; }
+#options input { width: 18px; height: 18px; accent-color: var(--accent); }
+
 #game {
   display: flex;
   flex-direction: column;
