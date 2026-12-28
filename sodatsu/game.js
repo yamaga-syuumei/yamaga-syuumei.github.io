@@ -1,11 +1,14 @@
-// 保存：localStorage の "sodatsu"。{ count: 押した数, best: いちばんの点, plays: 遊んだ回数, seen: 来たことのあるお客（2進数の各桁が VISITORS の1つ）, friend: 次の花畑に連れていくお客の番号 + 1（0 はなし）, mute: 音を消すなら 1 }
-// 読めない時や形が違う時は、足りない値を 0 で補う。
+// 保存：localStorage の "sodatsu"。{ count: 押した数, best: いちばんの点, plays: 遊んだ回数, seen: 来たことのあるお客（2進数の各桁が VISITORS の1つ）, friend: 次の花畑に連れていくお客の番号 + 1（0 はなし）, mute: 音を消すなら 1,
+//   ghost: いちばんの花畑。1本ごとに [大きさ（破裂は 0）, つぼみの種類（KINDS の番号、大つぼみは KINDS.length）, ぎりぎりなら 1, その花まで終えた時の点] }
+// 読めない時や形が違う時は、足りない値を 0 で補い、ghost はなしにする。
 const KEY = "sodatsu";
 const state = { count: 0, best: 0, plays: 0, seen: 0, friend: 0, mute: 0 };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY));
   for (const k of Object.keys(state)) if (saved && Number.isFinite(saved[k])) state[k] = saved[k];
+  if (Array.isArray(saved?.ghost) && saved.ghost.length === 10 && saved.ghost.every((f) => Array.isArray(f) && f.length === 4 && f.every(Number.isFinite))) state.ghost = saved.ghost;
 } catch {}
+state.ghost ??= null;
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
 
 const SEEDS = 10;
@@ -315,7 +318,7 @@ function scatter() {
 function finish() {
   phase = "end"; t = 0; state.plays++; state.friend = 0; picked = fresh = -1;
   newBest = total > state.best;
-  if (newBest) state.best = total;
+  if (newBest) { state.best = total; state.ghost = garden.map((f) => [Math.round(f.size * 10) / 10, f.kind === BIG ? KINDS.length : KINDS.indexOf(f.kind), f.edge ? 1 : 0, f.run]); }
   const bloomed = garden.filter((f) => f.size).length, edges = garden.filter((f) => f.edge).length;
   say(`${newBest ? "いちばんの花畑！　" : ""}${bloomed}本咲いた${edges ? `　ぎりぎり${edges}本` : ""}`, newBest ? "gold" : "");
   hud(); book(); save();
@@ -353,6 +356,7 @@ function step(dt) {
     seed.size += (15 + 13 * seed.time) * seed.kind.speed * (seed.size >= seed.tell ? helper("slow", 1) : 1) * dt;
     if (seed.size >= seed.limit) burst();
   } else if (phase === "bloom" && t > rest) {
+    garden.at(-1).run = total;
     if (garden.length >= SEEDS) finish(); else { nextSeed(); hud(); }
   } else if (phase === "end" && tune < SEEDS && t > TUNE_START + tune * TUNE_STEP) pluck(tune++);
 }
@@ -384,6 +388,27 @@ function flower(f, i) {
   petals(top + sway, y, r, f.kind.petals, f.kind.hue, 70);
   g.fillStyle = "#ffe08a"; g.beginPath(); g.arc(top + sway, y, r * .3, 0, 7); g.fill();
 }
+// いちばんの花畑は、同じ場所に線だけで薄く出す。いまの花はその手前に咲く。
+function shade(gf, i) {
+  const [size, k, edge] = gf, kind = k === KINDS.length ? BIG : KINDS[k] ?? KINDS[0];
+  if (!size) return;
+  const x = slotX(i), r = 7 + size * (kind === BIG ? .34 : .24), top = Math.min(x, W - r * 1.2), y = GROUND - stem(size), sway = Math.sin(clock * 1.4 + i) * 3;
+  g.strokeStyle = edge ? "rgba(255,215,110,.4)" : "rgba(230,237,245,.25)"; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(x, GROUND); g.quadraticCurveTo(x, GROUND - stem(size) * .6, top + sway, y); g.stroke();
+  for (let p = 0; p < kind.petals; p++) {
+    const a = p / kind.petals * Math.PI * 2;
+    g.beginPath(); g.ellipse(top + sway + Math.cos(a) * r * .55, y + Math.sin(a) * r * .55, r * .5, r * .3, a, 0, 7); g.stroke();
+  }
+}
+// いちばんの花畑と、同じ本数の所で比べた点の差。
+function race() {
+  const n = garden.length;
+  if (!state.ghost || !n || phase === "end") return;
+  const d = (garden[n - 1].run ?? total) - state.ghost[n - 1][3];
+  g.font = "700 24px system-ui, sans-serif"; g.textAlign = "center";
+  g.fillStyle = d > 0 ? "#ffd76e" : "#98a2b3";
+  g.fillText(d > 0 ? `いちばんより +${d.toLocaleString("ja-JP")}` : d === 0 ? "いちばんと同じ" : `いちばんまで あと${(-d).toLocaleString("ja-JP")}`, W / 2, 36);
+}
 function bud() {
   const s = seed.size, warn = phase === "grow" && s >= seed.tell, [base, k] = seed.kind.bud ?? [12, .8], r = base + s * k;
   const shake = warn && !calm ? 3 + (s - seed.tell) * .25 : 0;
@@ -404,7 +429,9 @@ function draw() {
   if (quake && !calm) g.translate(rnd(-12, 12) * quake, rnd(-12, 12) * quake);
   g.fillStyle = "#26352c"; g.fillRect(-20, GROUND, W + 40, H);
   for (let i = garden.length; i < SEEDS; i++) { g.fillStyle = "#1a2620"; g.beginPath(); const k = i === SEEDS - 1 ? 1.9 : 1; g.ellipse(slotX(i), GROUND + 12, 12 * k, 4 * k, 0, 0, 7); g.fill(); }
+  state.ghost?.forEach(shade);
   garden.forEach(flower);
+  race();
   if (guests.some((q) => q.along && VISITORS[q.v].perch)) { line("#6b5540", 0, 84, 60, 62, 124, 68, 6); oval(118, 60, 9, 4, "#4f9a5c"); oval(30, 86, 9, 4, "#4f9a5c"); }
   guests.forEach(guest);
   if (phase === "ready" || phase === "grow") bud();
