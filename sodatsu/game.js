@@ -15,6 +15,10 @@ const KINDS = [
   { name: "せっかちなつぼみ", speed: 1.7, limit: [45, 110], hue: 25, petals: 8 },
   { name: "のんびりなつぼみ", speed: .65, limit: [30, 130], hue: 210, petals: 5 },
 ];
+// 花畑の最後の1本。大きくふくらみ、破裂すると SCATTER 本前までの花も散って、その花の点を失う。
+// bud：つぼみの半径 [初め, 大きさ1あたり]  tell：震え始める位置の幅
+const BIG = { name: "大つぼみ", speed: 1.2, limit: [100, 230], hue: 285, petals: 12, bud: [30, .55], tell: [15, 75] };
+const SCATTER = 2;
 const EDGE = .9;            // 限界のこの割合より大きく咲かせると、点が2倍
 const TELL = [13, 32];      // 限界の手前、この大きさの幅のどこかで震え始める
 const W = 640, H = 400, GROUND = 340, BUD_Y = 150;
@@ -24,6 +28,9 @@ const cv = $("field"), push = $("push"), note = $("note");
 let g = cv.getContext("2d");
 const rnd = (a, b) => a + Math.random() * (b - a);
 const slotX = (i) => W * (i + .5) / SEEDS;
+const stem = (size) => 24 + Math.min(size, 130) * 1.35 + Math.max(0, size - 130) * .3;   // 茎の長さ
+const radius = (f) => 7 + f.size * (f.kind === BIG ? .34 : .24);   // 花の半径
+const headX = (i) => Math.min(slotX(i), W - radius(garden[i]) * 1.2);   // 花の中心。右端の大きい花は、茎が内側へ曲がる
 
 // 音：すべてコードで鳴らす。操作があるまで鳴らさない。つぼみの大きさが、そのまま花の音の高さになる。
 const SCALE = [0, 2, 4, 7, 9];
@@ -60,6 +67,7 @@ function ring(freq, at, loud) {
   }
 }
 function ringFlower(f, at) {
+  if (f.kind === BIG) { ring(pitch(f.size) / 2, at, .4); ring(pitch(f.size) / 4, at, .3); }
   ring(pitch(f.size), at, .4);
   if (f.edge) { ring(pitch(f.size) * 1.5, at + .05, .14); ring(pitch(f.size) * 2, at + .1, .14); }
 }
@@ -82,7 +90,7 @@ function hum() {
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;   // 揺らさず、色と縁だけで知らせる
 
-let garden = [], bits = [], total = 0, seed = null, phase = "ready", t = 0, holding = false, newBest = false, last = 0, rest = 0;   // rest：咲いてから次のつぼみまでの秒数
+let garden = [], bits = [], total = 0, seed = null, phase = "ready", t = 0, holding = false, newBest = false, last = 0, rest = 0, quake = 0;   // rest：咲いてから次のつぼみまでの秒数  quake：画面の揺れの強さ（1 から 0 へ減る）
 
 // 花畑に来るお客。並び順が保存する seen の桁になるので、途中に足さず、入れ替えない。
 // when(花畑, いま咲いた花の番号)：花が1つ決まるたびに調べ、真ならその花畑に来る。n は画面に出る大きさ（破裂は 0）。
@@ -90,7 +98,7 @@ let garden = [], bits = [], total = 0, seed = null, phase = "ready", t = 0, hold
 // perch：連れてきた時は、花のそばではなく、とまり木にいる。
 // at(番号)：居場所。draw(時刻)：原点を中心に、およそ半径 15 で描く。
 const tail = (a, k) => a.length >= k ? a.slice(-k) : null;
-const headY = (i) => GROUND - 24 - garden[i].size * 1.35;
+const headY = (i) => GROUND - stem(garden[i].size);
 const VISITORS = [
   { name: "ちょう", perch: true, hint: "30以上の花を、3本つづける", gift: "花が咲くたび +10", bonus: (f) => f.n ? 10 : 0,
     when: (a) => tail(a, 3)?.every((f) => f.n >= 30),
@@ -98,7 +106,7 @@ const VISITORS = [
     draw(c) { const w = .55 + .45 * Math.abs(Math.sin(c * 7)); for (const d of [-1, 1]) { oval(d * 8 * w, -4, 8 * w, 9, "#ffd76e"); oval(d * 6 * w, 7, 6 * w, 6, "#ff9f6e"); } oval(0, 0, 2, 10, "#6b5540"); } },
   { name: "みつばち", perch: true, hint: "ぎりぎりで咲かせる", gift: "ぎりぎりになる幅が、2倍に広がる", edge: .8,
     when: (a) => a.at(-1).edge,
-    at: (i, c) => [slotX(i) + Math.cos(c * 1.7) * 30, headY(i) + Math.sin(c * 3.4) * 14],
+    at: (i, c) => [headX(i) + Math.cos(c * 1.7) * 30, headY(i) + Math.sin(c * 3.4) * 14],
     draw(c) { const w = 5 + 2 * Math.sin(c * 30); oval(-3, -9, 5, w, "#dff1ff"); oval(5, -9, 5, w, "#dff1ff"); oval(0, 1, 12, 8, "#ffcf3f"); g.fillStyle = "#4a3a20"; g.fillRect(-5, -6, 3, 14); g.fillRect(2, -6, 3, 14); oval(10, 0, 4, 5, "#4a3a20"); } },
   { name: "かえる", hint: "10〜20の小さい花を、3本", gift: "10〜20の小さい花は +30", bonus: (f) => f.n >= 10 && f.n <= 20 ? 30 : 0,
     when: (a) => a.filter((f) => f.n >= 10 && f.n <= 20).length >= 3,
@@ -106,7 +114,7 @@ const VISITORS = [
     draw() { oval(-11, 8, 6, 4, "#4fa84f"); oval(11, 8, 6, 4, "#4fa84f"); oval(0, 3, 13, 9, "#6cc75f"); for (const d of [-6, 6]) { oval(d, -6, 5, 5, "#6cc75f"); oval(d, -7, 3, 3, "#fff"); oval(d, -7, 1.5, 1.5, "#222"); } line("#2f6b35", -6, 4, 0, 8, 6, 4); } },
   { name: "ことり", perch: true, hint: "90以上の、背の高い花", gift: "震え始めてから、ゆっくりふくらむ", slow: .5,
     when: (a) => a.at(-1).n >= 90,
-    at: (i, c) => [slotX(i) + Math.sin(c * 1.4 + i) * 3, headY(i) - 16 - garden[i].size * .24],
+    at: (i, c) => [headX(i) + Math.sin(c * 1.4 + i) * 3, Math.max(24, headY(i) - 9 - radius(garden[i]))],
     draw(c) { const y = Math.sin(c * 5) > .8 ? 2 : 0; oval(-13, 3, 8, 3, "#4a8fd0"); oval(0, 3, 12, 10, "#6fb6f0"); oval(-2, 4, 7, 5, "#4a8fd0"); oval(8, -6 + y, 7, 7, "#6fb6f0"); oval(16, -5 + y, 4, 2, "#ffb347"); oval(10, -7 + y, 1.6, 1.6, "#223"); } },
   { name: "もぐら", hint: "3つ破裂させる", gift: "破裂しても、大きさの半分をもらえる", bonus: (f, prev, size) => f.n ? 0 : Math.round(size / 2),
     when: (a) => a.filter((f) => !f.n).length >= 3,
@@ -231,11 +239,13 @@ function oval(x, y, rx, ry, color) { g.fillStyle = color; g.beginPath(); g.ellip
 function line(color, x1, y1, cx, cy, x2, y2, w = 2) { g.strokeStyle = color; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo(cx, cy, x2, y2); g.stroke(); g.lineCap = "butt"; }
 
 function nextSeed() {
-  const kind = KINDS[garden.length < 2 ? 0 : Math.floor(Math.random() * KINDS.length)];
+  const big = garden.length === SEEDS - 1;
+  const kind = big ? BIG : KINDS[garden.length < 2 ? 0 : Math.floor(Math.random() * KINDS.length)];
   const limit = rnd(...kind.limit);
-  seed = { kind, limit, tell: limit - rnd(...TELL), size: 0, time: 0, x: W / 2, y: BUD_Y };
+  seed = { kind, limit, tell: limit - rnd(...(kind.tell ?? TELL)), size: 0, time: 0, x: W / 2, y: BUD_Y };
   phase = "ready"; t = 0;
-  say(garden.length ? `${kind.name}　あと${SEEDS - garden.length}つ` : "長押しでふくらむ。破裂する前に、はなす");
+  if (big) say("大つぼみ！ 破裂すると、となりの花も散る", "gold");
+  else say(garden.length ? `${kind.name}　あと${SEEDS - garden.length}つ` : "長押しでふくらむ。破裂する前に、はなす");
 }
 function restart() { garden = []; tune = 0; strum = -1; strummed = false; total = 0; newBest = false; guests = []; picked = fresh = -1; nextSeed(); bring(); hud(); book(); }
 
@@ -271,22 +281,36 @@ function bloom() {
   garden.push({ size: seed.size, n: base, kind: seed.kind, edge, born: 0, rung: 9 });
   sound((at) => ringFlower(garden.at(-1), at));
   const points = (edge ? base * 2 : base) + help(seed.size);
-  total += points;
+  total += garden.at(-1).got = points;
   say(edge ? `ぎりぎり！ +${points}` : seed.size >= seed.tell ? `みごと +${points}` : `+${points}　まだふくらんだかも`, edge ? "gold" : "");
   spray(seed.x, seed.y, seed.kind.hue, edge ? 40 : 14);
-  rest = visit(`+${points}`) ? 1.6 : .75;
+  rest = visit(`+${points}`) || seed.kind === BIG ? 1.6 : .75;
   phase = "bloom"; t = 0; hud();
 }
 function burst() {
   holding = false;
   garden.push({ size: 0, n: 0, kind: seed.kind, born: 0, rung: 9 });
   sound(pop);
-  const points = help(seed.size), text = points ? `ぱんっ！ +${points}` : "ぱんっ！ 0点";
+  const big = seed.kind === BIG, bang = big ? "どかんっ！" : "ぱんっ！", points = help(seed.size) - (big ? scatter() : 0);
+  const text = points ? `${bang} ${points > 0 ? "+" : "−"}${Math.abs(points)}` : `${bang} 0点`;
   total += points;
   say(text, "bad");
-  spray(seed.x, seed.y, seed.kind.hue, 60);
-  rest = visit(points ? text : "ぱんっ！") ? 1.6 : .75;
+  spray(seed.x, seed.y, seed.kind.hue, big ? 140 : 60);
+  rest = visit(points ? text : bang) || big ? 1.6 : .75;
   phase = "bloom"; t = 0; hud();
+}
+// 最後の花の手前の SCATTER 本を散らし、失う点を返す。
+function scatter() {
+  let lost = 0;
+  for (let i = SEEDS - 1 - SCATTER; i < SEEDS - 1; i++) {
+    const f = garden[i];
+    if (!f.n) continue;
+    spray(headX(i), headY(i), f.kind.hue, 30);
+    lost += f.got;
+    Object.assign(f, { size: 0, n: 0, edge: false, born: 0 });
+  }
+  quake = 1;
+  return lost;
 }
 function finish() {
   phase = "end"; t = 0; state.plays++; state.friend = 0; picked = fresh = -1;
@@ -319,7 +343,7 @@ function spray(x, y, hue, n) {
 }
 
 function step(dt) {
-  t += dt;
+  t += dt; quake = Math.max(0, quake - dt * 2);
   for (const f of garden) { f.born += dt; f.rung += dt; }
   for (const q of guests) { q.born += dt; q.pop += dt; }
   bits = bits.filter((b) => (b.life -= dt) > 0);
@@ -349,19 +373,19 @@ function flower(f, i) {
     g.beginPath(); g.moveTo(x, GROUND); g.quadraticCurveTo(x, GROUND - 14, x + 9 * ease, GROUND - 12); g.stroke();
     return;
   }
-  const h = (24 + f.size * 1.35) * ease, r = (7 + f.size * .24) * ease, lit = Math.max(0, 1 - f.rung / .5), sway = Math.sin(clock * 1.4 + i) * 3 + (calm ? 0 : Math.sin(f.rung * 25) * lit * 8);
+  const top = x + (headX(i) - x) * ease, h = stem(f.size) * ease, r = radius(f) * ease, lit = Math.max(0, 1 - f.rung / .5), sway = Math.sin(clock * 1.4 + i) * 3 + (calm ? 0 : Math.sin(f.rung * 25) * lit * 8);
   g.strokeStyle = "#4f9a5c"; g.lineWidth = 4;
-  g.beginPath(); g.moveTo(x, GROUND); g.quadraticCurveTo(x, GROUND - h * .6, x + sway, GROUND - h); g.stroke();
+  g.beginPath(); g.moveTo(x, GROUND); g.quadraticCurveTo(x, GROUND - h * .6, top + sway, GROUND - h); g.stroke();
   g.fillStyle = "#4f9a5c";
   g.beginPath(); g.ellipse(x + 8, GROUND - h * .35, 9 * ease, 4 * ease, -.6, 0, 7); g.fill();
   const y = GROUND - h;
-  if (lit) oval(x + sway, y, r * 2, r * 2, `rgba(255,255,255,${lit * .35})`);
-  if (f.edge) { g.fillStyle = "rgba(255,215,110,.25)"; g.beginPath(); g.arc(x + sway, y, r * 1.6, 0, 7); g.fill(); petals(x + sway, y, r * 1.25, f.kind.petals, 45, 65, .3); }
-  petals(x + sway, y, r, f.kind.petals, f.kind.hue, 70);
-  g.fillStyle = "#ffe08a"; g.beginPath(); g.arc(x + sway, y, r * .3, 0, 7); g.fill();
+  if (lit) oval(top + sway, y, r * 2, r * 2, `rgba(255,255,255,${lit * .35})`);
+  if (f.edge) { g.fillStyle = "rgba(255,215,110,.25)"; g.beginPath(); g.arc(top + sway, y, r * 1.6, 0, 7); g.fill(); petals(top + sway, y, r * 1.25, f.kind.petals, 45, 65, .3); }
+  petals(top + sway, y, r, f.kind.petals, f.kind.hue, 70);
+  g.fillStyle = "#ffe08a"; g.beginPath(); g.arc(top + sway, y, r * .3, 0, 7); g.fill();
 }
 function bud() {
-  const s = seed.size, warn = phase === "grow" && s >= seed.tell, r = 12 + s * .8;
+  const s = seed.size, warn = phase === "grow" && s >= seed.tell, [base, k] = seed.kind.bud ?? [12, .8], r = base + s * k;
   const shake = warn && !calm ? 3 + (s - seed.tell) * .25 : 0;
   const x = seed.x + rnd(-shake, shake), y = seed.y + rnd(-shake, shake) + (phase === "ready" ? Math.sin(clock * 3) * 3 : 0);
   g.fillStyle = `hsl(${seed.kind.hue} ${warn ? 95 : 65}% ${warn ? 78 : 58}%)`;
@@ -377,8 +401,9 @@ let clock = 0;
 function draw() {
   g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
   g.clearRect(0, 0, W, H);
-  g.fillStyle = "#26352c"; g.fillRect(0, GROUND, W, H - GROUND);
-  for (let i = garden.length; i < SEEDS; i++) { g.fillStyle = "#1a2620"; g.beginPath(); g.ellipse(slotX(i), GROUND + 12, 12, 4, 0, 0, 7); g.fill(); }
+  if (quake && !calm) g.translate(rnd(-12, 12) * quake, rnd(-12, 12) * quake);
+  g.fillStyle = "#26352c"; g.fillRect(-20, GROUND, W + 40, H);
+  for (let i = garden.length; i < SEEDS; i++) { g.fillStyle = "#1a2620"; g.beginPath(); const k = i === SEEDS - 1 ? 1.9 : 1; g.ellipse(slotX(i), GROUND + 12, 12 * k, 4 * k, 0, 0, 7); g.fill(); }
   garden.forEach(flower);
   if (guests.some((q) => q.along && VISITORS[q.v].perch)) { line("#6b5540", 0, 84, 60, 62, 124, 68, 6); oval(118, 60, 9, 4, "#4f9a5c"); oval(30, 86, 9, 4, "#4f9a5c"); }
   guests.forEach(guest);
