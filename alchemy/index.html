@@ -19,7 +19,7 @@
 
 <link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=207fe3c8">
+<link rel="stylesheet" href="style.css?v=4b4d59b0">
 </head>
 <body>
 
@@ -54,7 +54,12 @@
     </div>
   </header>
 
-  <div class="al-board"><canvas id="cv"></canvas></div>
+  <div class="al-board"><canvas id="cv"></canvas>
+    <div class="al-touchbar" id="touchbar">
+      <button id="tbIn" aria-label="拡大">＋</button>
+      <button id="tbOut" aria-label="縮小">－</button>
+    </div>
+  </div>
 
   <p class="al-hint" id="hint"></p>
 
@@ -230,6 +235,7 @@
           <li><b>設置中のホイール</b>…置く向きを回す</li>
           <li><b>R キー</b>（または Shift＋ホイール）…置いてある設備を回す</li>
           <li><b>敷地の外の ＋</b>…土地を買う。瓦礫はカーソルを乗せると撤去の値段が出ます</li>
+          <li><b>スマホ</b>…盤面の右下の ＋ － で拡大・縮小。設備と瓦礫は長押しでメニュー（置いた後の回転もここ）</li>
         </ul>
       </section>
 
@@ -355,6 +361,6 @@
 <script src="hero.js?v=9d65a5fd"></script>
 <script src="title.js?v=80ebc3ec"></script>
 <script src="fairy.js?v=a4b48b9d"></script>
-<script src="game.js?v=741f48fc"></script>
+<script src="game.js?v=0488815a"></script>
 </body>
 </html>

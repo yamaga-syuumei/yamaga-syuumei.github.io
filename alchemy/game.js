@@ -1935,7 +1935,7 @@
     if (!calm()) return null;
     const fac = st.nodes.find((n) => n.k === 'fac');
     if (fac) return { at: nodeSpot(fac), text: '左と下の丸い口が素材の入口、右のひし形が出口だよ。\n採取地 → 錬成陣 → お店 とつないでね。お店の送り道は引き直していいの' };
-    if (placing && placing.def.k === 'fac') return { at: el('cv'), soft: true, text: '盤面のあいている所をクリックして置いてね。\nホイールで向きを回せるよ' };
+    if (placing && placing.def.k === 'fac') return { at: el('cv'), soft: true, text: '盤面のあいている所をクリックして置いてね。\nホイールで向きを回せるよ（スマホは置いた後に長押しで回す）' };
     if (tab === 'fac') return { at: el('cards'), text: '錬成陣をひとつ選んでね。\nカーソルを乗せると、何を入れると何ができるか出るよ' };
     const b = Array.prototype.find.call(el('tabs').children, (x) => x.textContent.indexOf('錬成') === 0);
     return { at: b, text: '下の「錬成」を開いてね' };
@@ -1955,7 +1955,7 @@
     { done: () => resLv(RES.r_extract) > 0, show: researchStep('r_extract', '次は素材から新しい品を作れるようにしよう。') },
     { done: () => st.nodes.some((n) => n.k === 'fac' && n.outs[0].belt && n.ins.every((p) => p.belt)), show: facStep },
     { done: () => st.total > 2000,
-      show: () => calm() && { at: null, ok: true, text: 'できたね！ これがこのゲームのぜんぶ。\n1回錬成するごとに値が10倍になるの。深く錬成して、世界一のお店にしよう！' } },
+      show: () => calm() && { at: null, ok: true, text: 'できたね！ これがこのゲームのぜんぶ。\n1回錬成するごとに、同じ原料からの売上がおよそ2倍になるの。深く錬成して、世界一のお店にしよう！' } },
   ];
 
   let coachSig = '', coachStepAt = -2, scrolled = null;
@@ -3066,6 +3066,8 @@
     window.addEventListener('resize', layout);
     // 盤面の枠は窓の大きさ以外でも変わる（パレットの高さなど）。枠そのものを見張る
     if (window.ResizeObserver) new ResizeObserver(() => layout()).observe(document.querySelector('.al-board'));
+    el('tbIn').onclick = () => { SND.unlock(); zoomAt(VW / 2, VH / 2, 1.25); };
+    el('tbOut').onclick = () => { SND.unlock(); zoomAt(VW / 2, VH / 2, 0.8); };
     window.addEventListener('beforeunload', writeSave);
     // メニューの外を触ったら閉じる
     document.addEventListener('pointerdown', (e) => {
