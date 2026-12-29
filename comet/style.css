@@ -161,6 +161,11 @@ body{
   text-align:center;font-size:var(--fs-2);color:#4e5f75;pointer-events:none;
 }
 
+/* 指で遊ぶ時は、マウスの説明を指の説明に替える。縦持ちでは盤面が細くなるので横持ちを勧める */
+.cs-sp,.cs-portrait{display:none}
+@media (pointer:coarse){ .cs-pc{display:none} .cs-sp{display:inline} }
+@media (pointer:coarse) and (orientation:portrait){ .cs-portrait{display:inline} .cs-note .cs-portrait{margin-left:.5em} }
+
 @media (max-width:720px){
   .cs-left{min-width:140px}
   .cs-panel h1{font-size:var(--fs-5)}
