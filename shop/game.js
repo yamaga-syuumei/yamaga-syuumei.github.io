@@ -1761,7 +1761,7 @@
     section('帳場', '買取を選ぶ。日を進める前ならいつでも変えられる');
 
     if (S.pending.length) {
-      var s1 = section('買取待ち', 'ハンターが持ち帰ったもの。買わずに日を進めると流れる');
+      var s1 = section('買取待ち', 'ハンターが持ち帰ったもの。買うまでここに残る');
       renderPending(s1);
     } else {
       section('買取待ち').appendChild(el('p', 'sp-note', '今はない'));
@@ -2107,7 +2107,7 @@
       s3.appendChild(el('p', 'sp-note', '買取対象はない'));
       return;
     }
-    s3.appendChild(el('p', 'sp-note', '買うものを選ぶ。買わなかった分は流れる'));
+    s3.appendChild(el('p', 'sp-note', '買うものを選ぶ。買わなかった分は買取待ちに残る'));
     renderPending(s3);
     renderHud();
   }
@@ -2515,7 +2515,7 @@
     { done: function () { return !!S.tutSeen.result; },
       show: function () {
         return resultOpen() && !covered() &&
-          { at: null, soft: true, text: 'その日の結果だ。売上と、ハンターの報告が出る。\n持ち帰った素材は「買取」で買う。買わないと流れる。\n見終わったら一番下の「閉じる」' };
+          { at: null, soft: true, text: 'その日の結果だ。売上と、ハンターの報告が出る。\n持ち帰った素材は「買取」で買う。買わない分は買取待ちに残る。\n見終わったら一番下の「閉じる」' };
       } },
     { done: function () { return !!S.tutSeen.inn; },
       show: function () {

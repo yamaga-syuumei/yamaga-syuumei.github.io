@@ -68,12 +68,12 @@ img { image-rendering: pixelated; }
 .sp-gold { color: var(--amber); }
 
 /* どの画面にいても押せる「次の日へ」 */
-.sp-hud-day {
+.sp-btn.sp-hud-day {
   position: relative; margin-left: auto; flex: none;
   background: var(--red); color: #fff; border: 1px solid #ff6a45;
   padding: 6px 12px; font-size: var(--fs-2); font-weight: 800; cursor: pointer;
 }
-.sp-hud-day:hover { background: #f04a29; }
+.sp-btn.sp-hud-day:hover:not(:disabled) { background: #f04a29; }
 .sp-hud-day .sp-dot {
   position: absolute; top: -3px; right: -3px;
   width: 7px; height: 7px; background: var(--amber); border-radius: 50%;
