@@ -269,7 +269,7 @@
     var st = tutStep();
     if (st) {
       radioTip = null;
-      radioText.textContent = st.text;
+      radioText.textContent = (st.sp && matchMedia('(max-width: 780px)').matches) ? st.sp : st.text;
       $('radio-step').textContent = (S.tut + 1) + ' / ' + D.tutorial.length;
       $('radio-close').textContent = st.id === 'end' ? 'わかった' : 'とじる';
       radioEl.hidden = false;
@@ -1064,6 +1064,8 @@
       data.kind = kind;
       G.scene.launch('battle', data);
       mmEl.hidden = true;
+      $('pad').hidden = true; $('pad-fire').hidden = true;   // 戦闘はパネルのボタンで操作するので、荒野の操作は隠す
+      pad.up = pad.down = pad.left = pad.right = pad.fire = 0;   // 押したまま隠れると離した知らせが来ないので、ここで離す
       SFX.encounter();
     },
     playerFire: function (kind, damage, targetKey) {
@@ -1181,6 +1183,7 @@
       battleOpen = false;
       if (BG) { BG.scene.stop(); BG = null; }
       mmEl.hidden = false;
+      $('pad').hidden = false; $('pad-fire').hidden = false;
       if (G) G.scene.resume();
     }
   };

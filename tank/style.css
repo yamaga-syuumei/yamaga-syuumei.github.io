@@ -168,6 +168,11 @@ button { font-family: inherit; }
 .tk-help { color: var(--ink-2); font-size:var(--fs-2); margin: 10px 2px 0; }
 .tk-help b { color: var(--ink); font-weight: 800; margin-right: 6px; }
 .tk-help b + b { margin-left: 18px; }
+.tk-only-sp { display: none; }
+@media (max-width: 780px) {
+  .tk-only-pc { display: none; }
+  .tk-only-sp { display: inline; }
+}
 /* 利用規約に沿った素材クレジット。目立たせる必要はないが、隠しはしない */
 .tk-credit { color: #5c6873; font-size:var(--fs-1); margin: 6px 2px 0; line-height: 1.7; }
 .tk-credit a { color: inherit; }
