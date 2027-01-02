@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工場系ゲームを20本並べて、売れている作品の共通点を調べた | ヒノガタリ開発ブログ</title>
+<meta name="description" content="Steamの工場・自動化ゲーム20本の評価と仕組みを比べた話。量産できる設計、狭い場所の配置パズル、外からの圧力がヒット作に多かった。">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="工場系ゲームを20本並べて、売れている作品の共通点を調べた">
+<meta property="og:description" content="Steamの工場・自動化ゲーム20本の評価と仕組みを比べた話。量産できる設計、狭い場所の配置パズル、外からの圧力がヒット作に多かった。">
+<meta property="og:url" content="https://yamaga-syuumei.github.io/blog/2027-01-02-factory-games.html">
+<meta property="og:image" content="https://yamaga-syuumei.github.io/img/ogp.jpg">
+<meta name="twitter:image" content="https://yamaga-syuumei.github.io/img/ogp.jpg">
+<link rel="canonical" href="https://yamaga-syuumei.github.io/blog/2027-01-02-factory-games.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@SyuumeiYamaga">
+
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/style.css?v=cb97c6da">
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a href="../" class="logo">
+      <span class="logo-name">ヒノガタリ</span>
+      <span class="logo-circle">山賀秀明</span>
+    </a>
+    <div class="head-right">
+    <nav>
+      <a href="../#news">お知らせ</a>
+      <a href="../#web">ブラウザゲーム</a>
+      <a href="../#games">ゲーム</a>
+      <a href="../#novels">小説</a>
+      <a href="../blog.html">ブログ</a>
+    </nav>
+      <a class="head-x" href="https://x.com/SyuumeiYamaga" target="_blank" rel="noopener" aria-label="X（@SyuumeiYamaga）" title="X ／ @SyuumeiYamaga">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="post">
+
+    <div class="post-head">
+      <div class="post-date">2027.01.02</div>
+      <h1>工場系ゲームを20本並べて、売れている作品の共通点を調べた</h1>
+    </div>
+
+    <div class="post-body">
+
+      <p>このサイトには、「<a href="../alchemy/">錬金工場と魔法のお店</a>」や「<a href="../onestroke/">ワンストローク・ファクトリー</a>」など、工場系のブラウザゲームをいくつか置いています。次の作品に取りかかる前に、このジャンルで実際に何が効いているのかを一度整理しておきたくなりました。</p>
+
+      <p>そこで、Steamで売られている工場・自動化ゲームを20本並べて、売れている作品に共通する仕組みを調べました。</p>
+
+      <h2>比べ方</h2>
+
+      <p>選んだのは、<em>Factorio</em>、<em>Satisfactory</em>、<em>shapez</em>、<em>Mindustry</em>、<em>Oxygen Not Included</em>、<em>Opus Magnum</em>、<em>Stacklands</em> などの20本です。大作から個人開発の作品まで混ぜています。</p>
+
+      <p>物差しにしたのは、Steamのストアページに表示される英語レビューの件数と好評率です（2026年10〜12月時点）。<strong>英語レビュー8,000件以上かつ好評90%以上</strong>を「ヒット」と決めると、Steamで評価が取れる19本のうち9本が当てはまりました。</p>
+
+      <p>そのうえで、各作品にどんな仕組みがあるかを分類し、その仕組みがある作品とない作品とで、ヒットの割合を比べました。データ集めと集計はClaudeに手伝ってもらいました。</p>
+
+      <h2>一番差が出たのは「量産できる設計」</h2>
+
+      <p>いちばんはっきり差が出たのは、一度組んだ配置をブループリントやコピーで何倍にも増やせる仕組みでした。これがある作品は8本中7本がヒットで、ない作品は11本中2本です。</p>
+
+      <p>解いた配置が、そのまま次の規模への足場になる。工場が育っていく手応えが長く続くのは、この仕組みのおかげだと思います。</p>
+
+      <h2>狭い場所の配置パズルと、外からの圧力</h2>
+
+      <p>次に差が大きかったのは二つです。</p>
+
+      <p>一つは、<strong>限られた空間に詰める配置パズル</strong>です。地形やグリッドの制約があると、配置そのものが「答え」になります。ある作品は10本中7本がヒット、ない作品は9本中2本でした。</p>
+
+      <p>もう一つは、<strong>外からの圧力</strong>です。敵の襲来や住人の生存、需要など、工場を速く大きくする理由が外から来る仕組みで、こちらも9本中7本と10本中2本でした。<em>Mindustry</em> は工場の出力がそのままタレットの弾になるので、ただ眺める工場が「守る工場」に変わります。</p>
+
+      <h2>効いていなかったもの</h2>
+
+      <p>意外だったのは、協力マルチプレイにほとんど差がなかったことです。ある作品が6本中3本、ない作品が13本中6本で、割合はほぼ同じでした。</p>
+
+      <p>3Dの一人称視点も、<em>Satisfactory</em> という最大のヒットがある一方で、同じ形式の <em>Techtonica</em>（好評62%）や <em>FOUNDRY</em>（好評81%）は伸びきっていません。費用が大きいうえに、当たり外れも大きい形式です。</p>
+
+      <p>逆に、見た目が2Dや抽象的な表現でもヒットの割合は下がりませんでした。研究ツリーや納品ノルマのような「次の目標が常に見える」仕組みは19本中17本にあり、差がつく要素というより、ないと始まらない前提でした。</p>
+
+      <h2>個人開発の成功例は、仕組みを絞っている</h2>
+
+      <p>個人や少人数で作られたヒット作を見ると、全部を入れるのではなく、2〜3個の仕組みを深く組み合わせていました。<em>shapez</em> は敵を置かず、図形だけで「解いて増やす」ことに集中しています。<em>The Farmer Was Replaced</em> は、自動化の道具そのものをプログラムにした一点突破で、見た目は素朴でも好評95%です。</p>
+
+      <p>値段も、<em>shapez</em>、<em>Mindustry</em>、<em>The Farmer Was Replaced</em>、<em>Stacklands</em> はどれも8〜10ドル前後でした。</p>
+
+      <p>もう一つ目を引いたのは、ブラウザや無料版から広がった作品が多いことです。<em>shapez</em> はブラウザ版から始まり、<em>Mindustry</em> は無料版も配っています。<em>Universal Paperclips</em> はブラウザの無料ゲームで、公開から11日で約45万人が遊んだそうです。ブラウザゲームを作っている身としては、心強い実例でした。</p>
+
+      <h2>自分の作品に当てはめてみた</h2>
+
+      <p>せっかくなので、このサイトにある自分の工場系の作品も同じ物差しで見てみました。</p>
+
+      <p>「<a href="../alchemy/">錬金工場と魔法のお店</a>」と「<a href="../onestroke/">ワンストローク・ファクトリー</a>」は、どちらも配置パズルが中心です。外からの圧力は「<a href="../garage/">荒野の車載工房</a>」のような戦闘系の作品では作ってきましたが、工場系にはまだ入れていません。</p>
+
+      <p>そして、一番差が出た<strong>量産できる設計</strong>は、まだどの作品でも試していませんでした。プログラムで自動化を組む仕組みや、他の人の解と比べられるスコアも同じです。</p>
+
+      <h2>数字の読み方について</h2>
+
+      <p>選んだ20本は名の知れた作品が中心なので、売れなかった作品は少なめです。ここで出た割合は「ヒット作にはこの仕組みが多い」という傾向で、入れれば売れるという意味ではありません。</p>
+
+      <p>また、英語レビューで数えているので、中国語圏のプレイヤーが多い <em>Dyson Sphere Program</em> などは実際より小さく見えています。仕組みの分類にも、線引きがあいまいなものがあります。</p>
+
+      <h2>これから</h2>
+
+      <p>並べてみて、自分が得意だと思っていた配置パズルに、まだ足せるものがたくさんあると分かりました。この整理をもとに、次の作品を考えています。具体的な形はこれから詰めていくので、決まったらこのブログとXでお知らせします。</p>
+
+      <p>工場系で好きな作品や、この仕組みが効いていると思うものがあれば、Xで教えてもらえると助かります。</p>
+
+    </div>
+
+    <div class="post-nav">
+      <a href="../blog.html">← 記事一覧へ戻る</a>
+    </div>
+
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="foot-name">ヒノガタリ</span>
+    <span>
+      <a href="https://x.com/SyuumeiYamaga" target="_blank" rel="noopener">X</a>
+      <a href="../">トップへ</a>
+    </span>
+  </div>
+</footer>
+
+<script src="../assets/main.js"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "135398d1756f4c75a2f6c4543d88f05a"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
