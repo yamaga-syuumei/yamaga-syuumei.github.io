@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>プラグ＆フローの遊び方と攻略のコツ｜配線のこぼれの直し方と再構築 | ヒノガタリ</title>
+<meta name="description" content="箱をワイヤーでつなぎ、データを流して曲を鳴らす配線ゲーム「プラグ＆フロー」の遊び方。操作方法、主な箱の働き、こぼれの原因の見分け方、★のそろえ方、再構築とコアの仕組みをまとめました。">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="プラグ＆フローの遊び方と攻略のコツ｜配線のこぼれの直し方と再構築 | ヒノガタリ">
+<meta property="og:description" content="箱をワイヤーでつなぎ、データを流して曲を鳴らす配線ゲーム「プラグ＆フロー」の遊び方。操作方法、主な箱の働き、こぼれの原因の見分け方、★のそろえ方、再構築とコアの仕組みをまとめました。">
+<meta property="og:url" content="https://yamaga-syuumei.github.io/plugflow/guide.html">
+<meta property="og:image" content="https://yamaga-syuumei.github.io/img/thumbnail-plugflow.jpg">
+<meta name="twitter:image" content="https://yamaga-syuumei.github.io/img/thumbnail-plugflow.jpg">
+<link rel="canonical" href="https://yamaga-syuumei.github.io/plugflow/guide.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@SyuumeiYamaga">
+
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/style.css?v=0c782606">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ヒノガタリ", "item": "https://yamaga-syuumei.github.io/"}, {"@type": "ListItem", "position": 2, "name": "ブラウザゲームの遊び方・攻略", "item": "https://yamaga-syuumei.github.io/guide.html"}, {"@type": "ListItem", "position": 3, "name": "プラグ＆フローの遊び方と攻略", "item": "https://yamaga-syuumei.github.io/plugflow/guide.html"}]}</script>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a href="../" class="logo">
+      <span class="logo-name">ヒノガタリ</span>
+      <span class="logo-circle">山賀秀明</span>
+    </a>
+    <div class="head-right">
+    <nav>
+      <a href="../#news">お知らせ</a>
+      <a href="../#web">ブラウザゲーム</a>
+      <a href="../#games">ゲーム</a>
+      <a href="../#novels">小説</a>
+      <a href="../blog.html">ブログ</a>
+    </nav>
+      <a class="head-x" href="https://x.com/SyuumeiYamaga" target="_blank" rel="noopener" aria-label="X（@SyuumeiYamaga）" title="X ／ @SyuumeiYamaga">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="post">
+
+    <div class="post-head">
+      <div class="post-date">遊び方・攻略　2027.01.02</div>
+      <h1>プラグ＆フローの遊び方と攻略</h1>
+    </div>
+
+    <div class="guide-play">
+      <p>ブラウザでそのまま遊べる無料ゲームです。ダウンロードも会員登録も要りません。</p>
+      <a href="./" target="_blank" rel="noopener">「プラグ＆フロー」を遊ぶ</a>
+    </div>
+
+    <div class="post-body">
+
+      <h2>このゲームについて</h2>
+      <p>「プラグ＆フロー」は、箱（機器）をワイヤーでつなぎ、データを流して稼ぐ配線ゲームです。キャッチコピーは「つないで、流して、鳴らす。」。流れるデータに合わせて曲が鳴り、ダイヤルアップから光回線へと時代が進むほど、網も音も育っていきます。ブラウザだけで遊べます。</p>
+      <p>データがアップローダに届くと、その大きさの分だけ画面左上の「通信量」が増えます。通信量で箱を買って網を広げ、より大きなデータを流していくのが基本の流れです。</p>
+
+      <h2>操作方法</h2>
+      <p>ゲーム内の操作説明（HELP）に書かれている操作は次のとおりです。マウスとキーボードを前提にした操作です。</p>
+      <ul>
+      <li><strong>箱を置く</strong>：店で箱を選び、置きたい所をクリックします。<kbd>Shift</kbd>を押しながらだと続けて置けます。右クリックか<kbd>Esc</kbd>でやめます。</li>
+      <li><strong>つなぐ</strong>：箱の出口（右側）から、別の箱の入口（左側）へドラッグします。データの型が合う所だけつながります。同じ箱どうしはつなげません。</li>
+      <li><strong>ワイヤーを外す・付け替える</strong>：ワイヤーを右クリックで外します。つながった入口から引っぱると付け替えられます。</li>
+      <li><strong>動かす</strong>：箱をドラッグで移動します。何も無い所をドラッグすると盤面が動きます。</li>
+      <li><strong>拡大縮小</strong>：マウスホイールです。<kbd>Home</kbd>で真ん中に戻ります。</li>
+      <li><strong>片付ける</strong>：選んで<kbd>Delete</kbd>を押します。</li>
+      <li><strong><kbd>Esc</kbd></strong>：箱を置いている途中や選んでいる途中なら、先にそれをやめます。</li>
+      </ul>
+      <p>スマホで開くと画面いっぱいに表示され、縦持ちのときは「スマホを横にすると、大きく遊べます」と表示されます。PCでは画面下の帯に全画面ボタンがあります。</p>
+
+      <h2>序盤の進め方</h2>
+      <p>最初はチュートリアルに沿って進みます。ゲーム内には「チュートリアルを最初から」と「チュートリアルを飛ばす」の選択肢もあります。チュートリアルでは、次のようなことが案内されます。</p>
+      <ul>
+      <li>音響カプラ（ダウンローダ）の出口から、アップローダの入口へドラッグしてつなぎます。データが5粒届くと次へ進みます。</li>
+      <li>箱を選んで「+1」を押すと台数が増え、扱う量も増えます。チュートリアルでは音響カプラの「+1」を2回押します。</li>
+      <li>ワイヤーが細いと流しきれずにこぼれます。ワイヤーの真ん中の「+ 太くする」を押すと、流せる量が1.5倍になります。</li>
+      <li>店の回線（LINE）からモデムを買い、アップローダの空いている入口につなぎます。モデムは1粒が16倍です。上の回線ほど1粒が大きくなります。</li>
+      <li>データに♪（AUDIO）が混ざり始めたら、フィルタで型ごとに分けます。</li>
+      <li>エンコーダでデータの質を上げます。動かすにはCPUのクロック（CLK）が必要です。</li>
+      </ul>
+      <p>左上には「依頼」も届きます。期限までに指定の量を届けると、ご褒美の通信量がもらえます。届けた分は、いつもどおり通信量にもなります。</p>
+
+      <h2>主な箱の働き</h2>
+      <table>
+      <thead><tr><th>箱</th><th>働き</th></tr></thead>
+      <tbody>
+      <tr><td>ダウンローダ（音響カプラ、モデムなどの回線）</td><td>ネットからデータを落としてきます。</td></tr>
+      <tr><td>アップローダ</td><td>届いたデータをすぐ送り出し、その大きさの分だけ通信量が入ります。入口は4つで、どの型でも送れます。</td></tr>
+      <tr><td>フィルタ</td><td>未分類データ（RAW）から、選んだ型だけを上の出口へ、残り（ELSE）を下の出口へ流します。</td></tr>
+      <tr><td>CPU</td><td>クロック（CLK）を出します。強さは買った時の時代の回線で決まります。</td></tr>
+      <tr><td>エンコーダ</td><td>♪を作り直し、大きさを3倍にして★を1つ増やします（MIDIからMP3へ）。</td></tr>
+      <tr><td>コンパイラ</td><td>コード、ゲーム、配信を作り直し、★を1つ増やして大きさを3倍にします。</td></tr>
+      <tr><td>アップスケーラ</td><td>映像やMVの解像度を上げ、★を1つ増やして大きさを3倍にします（SDからHDへ）。</td></tr>
+      <tr><td>ゲームビルダ</td><td>コード（&lt;/&gt;）と♪を1つずつ組んでゲームにします。</td></tr>
+      <tr><td>MVレンダラ</td><td>音楽と映像を1つずつ組んでMVにします。</td></tr>
+      <tr><td>スプリッタ</td><td>1本の流れを2本へ交互に分けます。1つの箱で処理しきれない時に使います。</td></tr>
+      <tr><td>マージャ</td><td>2本の流れを1本にまとめます。違う型どうしを混ぜると未分類データ（RAW）になります。</td></tr>
+      <tr><td>バッファ</td><td>先が詰まっている間、流れを溜めておき、空いたら流します。溜まる量は、買った時の時代の回線の1粒の50倍 × 台数です。</td></tr>
+      <tr><td>マイナー</td><td>CLKを使って暗号資産（BTC）を掘ります。</td></tr>
+      </tbody>
+      </table>
+      <p>このほか、コードと映像を1つずつ組み合わせて配信にする処理もあります。★はデータの質を表します。作り直す箱（エンコーダ、コンパイラ、アップスケーラ）と組み合わせる箱（ゲームビルダ、MVレンダラ、ストリーマ）は、どれも処理するデータの大きさの分だけCLKを使います。組み合わせる箱で作ったものの大きさは、材料2つの合計の2倍です。</p>
+
+      <h2>再構築とコア</h2>
+      <p>今の周回で100 MBを届けると、網を作り直す「再構築」ができるようになります。再構築すると網、通信量、台数、ワイヤーの太さが最初に戻る代わりに、コアがもらえます。開いた箱、コアの強化、累計は残ります。</p>
+      <p>コアは持っているだけで通信量が増え、強化を買うのにも使います。「再構築・強化」の画面では、コアを使って「モジュール」を開けます。モジュールは組んだ網を1つの箱にまとめる機能で、コピーや台数の追加、まとめての編集ができます。設計図は再構築しても残ります。</p>
+
+      <h2>攻略のコツ</h2>
+      <ul>
+      <li><strong>こぼれる場所で原因を見分ける</strong>：入口に並んでいる、または入口でこぼれているなら、箱の処理が足りません。台数を足します。出口でこぼれているなら、出口のワイヤーが細いので太くします。箱の縁が橙に光ったら、その箱を選ぶと理由が表示されます。</li>
+      <li><strong>余裕のあるワイヤーは太くしない</strong>：流せる量に余裕があるワイヤーは、太くしても流れる量は増えません。</li>
+      <li><strong>フィルタの出口は両方つなぐ</strong>：上下どちらかの出口がつながっていないと、その分はこぼれます。</li>
+      <li><strong>★は両方の材料をそろえてから組む</strong>：組み合わせる箱の★は、材料のうち少ない方にそろいます。例えばゲームビルダで♪だけ★を上げてから組むと、上げた分が無駄になります。組んでからコンパイラで★を上げるか、両方上げてから組みます。</li>
+      <li><strong>CPUとバッファは新しい時代に買う</strong>：CPUの強さとバッファの溜まる量は、買った時の時代の回線で決まります。</li>
+      <li><strong>片付けても損はしない</strong>：台数を減らした分や片付けた箱は在庫に入り、次に置く時に先に使われて無料になります。</li>
+      <li><strong>伸びが止まったら再構築</strong>：ゲーム内でも、伸びが止まってきたら再構築するよう案内されています。</li>
+      <li><strong>モジュールの中の編集は無料</strong>：モジュールの中で置く箱はお金がかかりません。反映すると、増えた箱の値段 × 置いてあるモジュールの台数を払い、置いてあるすべてが変わります。今ある箱をモジュールにまとめるだけなら、お金はかかりません。</li>
+      </ul>
+
+      <h2>よくある質問</h2>
+      <h3>続きから遊べますか</h3>
+      <p>「続きから」があり、記録が残ります。「はじめから」を選ぶと、今の記録を消してよいか確認されます（元に戻せません）。</p>
+      <h3>どんな設定がありますか</h3>
+      <p>言語（日本語と英語）、画面の大きさ（文字と作業台）、窓の大きさ、全画面、垂直同期、消音、操作の音、網の音、節目で画面を揺らすかどうか、粒やワイヤーを光らせるかどうか、大きな数を 1.23e4 のように書くかどうか、窓から離れても網を動かし続けるかどうか、などを変えられます。</p>
+      <h3>時代が進むと何が変わりますか</h3>
+      <p>ダイヤルアップから光回線へと、使う回線が新しくなっていきます。上の回線ほど1粒のデータが大きくなります。画面の色と網の音も時代ごとに変わります。</p>
+
+    </div>
+
+    <div class="guide-play guide-end">
+      <p>「プラグ＆フロー」は、このボタンからすぐに遊べます。</p>
+      <a href="./" target="_blank" rel="noopener">「プラグ＆フロー」を遊ぶ</a>
+    </div>
+
+    <div class="post-nav">
+      <a href="../guide.html">← 遊び方・攻略の一覧へ</a>
+    </div>
+
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="foot-name">ヒノガタリ</span>
+    <span>
+      <a href="https://x.com/SyuumeiYamaga" target="_blank" rel="noopener">X</a>
+      <a href="../">トップへ</a>
+    </span>
+  </div>
+</footer>
+
+<script src="../assets/main.js"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "135398d1756f4c75a2f6c4543d88f05a"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
