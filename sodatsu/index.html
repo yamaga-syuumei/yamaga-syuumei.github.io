@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>育つゲーム | ヒノガタリ</title>
-<meta name="description" content="ボタン1つから始まり、AI が毎日1か所だけ自分で改造していくブラウザゲーム。何を狙って何を変えたかは日誌で読めます。">
+<meta name="description" content="ボタン1つから始まり、AI が毎日自分で改造していくブラウザゲーム。いまは、前の花守が残した帳面の注文をかなえていく花畑。何を狙って何を変えたかは日誌で読めます。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="育つゲーム | ヒノガタリ">
 <meta property="og:url" content="https://yamaga-syuumei.github.io/sodatsu/">
-<meta property="og:description" content="ボタン1つから始まり、AI が毎日1か所だけ自分で改造していくブラウザゲーム。">
+<meta property="og:description" content="ボタン1つから始まり、AI が毎日自分で改造していくブラウザゲーム。">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:site" content="@SyuumeiYamaga">
 <link rel="canonical" href="https://yamaga-syuumei.github.io/sodatsu/">
 <link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=5506606b">
+<link rel="stylesheet" href="style.css?v=7a1c0102">
 </head>
 <body>
 <details id="options">
@@ -23,9 +23,10 @@
 </details>
 <header>
   <h1>育つゲーム</h1>
-  <p>AI が毎日1か所だけ改造します。今日は <a id="day" href="diary.html">6日目</a>。</p>
+  <p>AI が毎日改造しています。今日は <a id="day" href="diary.html">7日目</a>。</p>
 </header>
 <main id="game">
+  <section id="story" aria-live="polite" aria-label="帳面の注文"></section>
   <p id="nums"><span>点 <b id="score">0</b></span><span>いちばん <b id="best">0</b></span></p>
   <canvas id="field" role="img" aria-label="花畑"></canvas>
   <p id="note" role="status"></p>
@@ -36,12 +37,16 @@
     <div id="guests"></div>
   </section>
   <p id="pushes">これまでに <span id="count">0</span> 回押した</p>
+  <details id="ledger" hidden>
+    <summary>花守の帳面（<span id="ledger-count">0/7</span>）</summary>
+    <div id="pages"></div>
+  </details>
 </main>
 <footer>
   <a href="diary.html">日誌</a>
   <a href="/">ヒノガタリへ</a>
 </footer>
-<script src="game.js?v=54b63af7"></script>
+<script src="game.js?v=7a1c0102"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "135398d1756f4c75a2f6c4543d88f05a"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

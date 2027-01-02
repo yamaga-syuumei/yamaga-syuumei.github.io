@@ -1,8 +1,8 @@
-// 保存：localStorage の "sodatsu"。{ count: 押した数, best: いちばんの点, plays: 遊んだ回数, seen: 来たことのあるお客（2進数の各桁が VISITORS の1つ）, friend: 次の花畑に連れていくお客の番号 + 1（0 はなし）, mute: 音を消すなら 1,
+// 保存：localStorage の "sodatsu"。{ count: 押した数, best: いちばんの点, plays: 遊んだ回数, seen: 来たことのあるお客（2進数の各桁が VISITORS の1つ）, friend: 次の花畑に連れていくお客の番号 + 1（0 はなし）, mute: 音を消すなら 1, ch: 花守の帳面で、かなえた注文の数,
 //   ghost: いちばんの花畑。1本ごとに [大きさ（破裂は 0）, つぼみの種類（KINDS の番号、大つぼみは KINDS.length）, ぎりぎりなら 1, その花まで終えた時の点] }
 // 読めない時や形が違う時は、足りない値を 0 で補い、ghost はなしにする。
 const KEY = "sodatsu";
-const state = { count: 0, best: 0, plays: 0, seen: 0, friend: 0, mute: 0 };
+const state = { count: 0, best: 0, plays: 0, seen: 0, friend: 0, mute: 0, ch: 0 };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY));
   for (const k of Object.keys(state)) if (saved && Number.isFinite(saved[k])) state[k] = saved[k];
@@ -32,6 +32,43 @@ const ORDERS = [
   { text: "10本ぜんぶ咲かせる", need: 10, count: (a) => a.filter((f) => f.n).length },
 ];
 const ORDER_PAY = 150;
+// 花守の帳面：前の花守のおばあさんが残した、まだかなえていない注文。上から順に来て、かなえるまで同じ人が来る。
+// 全部かなえると、あとは ORDERS から「町の人」の注文が来る。ページを足すときは末尾に足す（state.ch が何ページ目まで読んだかを表す）。
+// who：名前  order：ORDERS の番号か、帳面だけの注文  ask：頼むときの言葉  thanks：かなえたときの言葉  again：かなえられなかったときの言葉
+const BIG_ORDER = { text: "大つぼみを咲かせる", need: 1, count: (a) => a.length === SEEDS && a.at(-1).n ? 1 : 0 };
+const TALL_ORDER = { text: "90以上の花を2本", need: 2, count: (a) => a.filter((f) => f.n >= 90).length };
+const INTRO = "町はずれの花畑を、あずかることになった。前の花守のおばあさんは、冬のはじめにいなくなった。店先に帳面が1冊。まだかなえていない注文が、7つ残っている。";
+const STORY = [
+  { who: "郵便屋のミナト", name: "ミナト", order: 0,
+    ask: ["おばあさんに頼んでたんだけどな。配達先の犬が、毎朝ぼくに吠えるんだ。", "飼い主さんに、うるさくてごめんなさいって、いつも謝られる。それがつらくて。", "大げさじゃない花を2本。こっちこそ、って渡したい。"],
+    thanks: ["ちょうどいい大きさだ。", "……実はね、来月から別の町の担当になる。あの犬に、もう吠えてもらえない。", "それも、この花が言ってくれたらいいな。"],
+    again: "大げさじゃないのが、いいんだけど。また来るね。" },
+  { who: "ハルカ先生", name: "ハルカ先生", order: 2,
+    ask: ["春に、小さな学校がひとつ閉じます。生徒は3人です。", "最後の日に、ひとりずつ名前を呼んで、花を渡したいんです。", "手のひらに収まるくらいの花を、3本。"],
+    thanks: ["かわいい。あの子たちの手に、ちょうどいい。", "……本当は、泣かずに名前を呼べるか、自信がなくて。", "3本あれば、3回は練習できますね。"],
+    again: "もう少し小さいほうが、あの子たちの手には合うかな。また来ますね。" },
+  { who: "パン屋のトウジ", name: "トウジ", order: TALL_ORDER,
+    ask: ["女房と一緒になって、40年だ。", "口で言ったことは一度もないし、言うつもりもない。", "だから、でかいのを2本くれ。店のいちばん目立つところに、ふたつ並べて挿す。"],
+    thanks: ["……でかいな。", "あいつ、これを見たら笑うだろうな。何の日だい、って。", "何の日でもない。それでいいんだ。"],
+    again: "でかいのがいいんだ。40年分だからな。" },
+  { who: "鍛冶屋見習いのカイ", name: "カイ", order: 3,
+    ask: ["……友だちと、けんかした。オレが悪い。", "ごめんって言いに行くのは無理。花を持っていくのも無理。", "だから目立たないやつを3本。そいつの家の前に置いとく。"],
+    thanks: ["これなら、気づかれないかも。", "……気づかれなかったら、意味ないか。", "明日、自分で渡してくる。たぶん。"],
+    again: "目立つのはダメだって。ふつうくらいのやつ。" },
+  { who: "灯台守のゲン", name: "ゲン", order: 4,
+    ask: ["毎年この日に、海へ花を流している。息子の船が帰らなかった日だ。", "おばあさんは、いつも限界まで咲かせた花をくれた。", "遠くまで流れるように、ぎりぎりまで咲いたのを4本。"],
+    thanks: ["ああ、これだ。あの人の花と同じ咲き方をしてる。", "……あの人にも、渡しそびれている花束があると言っていた。", "誰に渡すつもりだったのか、とうとう聞けなかったな。"],
+    again: "あの人の花は、もっとぎりぎりまで咲いていた。" },
+  { who: "旅の人", name: "旅の人", order: BIG_ORDER,
+    ask: ["ここに、花守のおばあさんがいたと聞いて来ました。", "若いころ、旅の途中で倒れて、この花畑に助けられたんです。お礼を言いに来たんですが……", "あの人が好きだった、いちばん大きな花を、ひとつ。"],
+    thanks: ["こんなに大きく咲くんですね。", "あの人は言っていました。花は、言えなかったことを代わりに運ぶんだ、って。", "わたしも、ようやくお礼が言えた気がします。"],
+    again: "あのつぼみは、あわてても、欲張っても散るそうです。また来ます。" },
+  { who: "帳面の最後のページ", name: "おばあさん", order: 5, letter: true,
+    ask: ["最後のページだけ、おばあさんの字だった。", "「次の花守へ。10本ぜんぶ、咲かせておくれ」", "受け取る人の名前は、書いていない。"],
+    thanks: ["花畑が、ぜんぶ咲いた。", "ページの裏に、小さな字で続きがあった。", "「これは、あんたへの花束。顔も知らないけれど、来てくれてありがとう」"],
+    again: "最後のページは、まだ閉じたままだ。" },
+];
+const storyNow = () => STORY[state.ch] ?? null;
 const EDGE = .9;            // 限界のこの割合より大きく咲かせると、点が2倍
 const TELL = [13, 32];      // 限界の手前、この大きさの幅のどこかで震え始める
 const W = 640, H = 400, GROUND = 340, BUD_Y = 150;
@@ -261,9 +298,48 @@ function nextSeed() {
   if (big) say("大つぼみ！ 破裂すると、となりの花も散る", "gold");
   else say(garden.length ? `${kind.name}　あと${SEEDS - garden.length}つ` : "長押しでふくらむ。破裂する前に、はなす");
 }
-function restart() { order = ORDERS[Math.floor(Math.random() * ORDERS.length)]; orderDone = false; garden = []; tune = 0; strum = -1; strummed = false; total = 0; newBest = false; guests = []; picked = fresh = -1; nextSeed(); bring(); hud(); book(); }
+function restart() { const p = storyNow(); order = p ? (typeof p.order === "number" ? ORDERS[p.order] : p.order) : ORDERS[Math.floor(Math.random() * ORDERS.length)]; orderDone = false; garden = []; tune = 0; strum = -1; strummed = false; total = 0; newBest = false; guests = []; picked = fresh = -1; nextSeed(); bring(); hud(); book(); asked(); }
 
 function say(text, kind = "") { note.textContent = text; note.className = kind; }
+
+// 物語の札。lead：地の文  who：話す人  lines：話す言葉（1行ずつ出る）  kind：金色にするなら "gold"
+function tell(lead, who, lines, kind = "") {
+  const box = $("story");
+  box.className = kind;
+  box.replaceChildren();
+  if (lead) { const p = document.createElement("p"); p.className = "lead"; p.textContent = lead; box.append(p); }
+  if (who) { const h = document.createElement("p"); h.className = "who"; h.textContent = who; box.append(h); }
+  lines.forEach((text, i) => { const p = document.createElement("p"); p.className = "line"; p.textContent = text; p.style.animationDelay = `${calm ? 0 : .15 + i * .7}s`; box.append(p); });
+}
+// 花畑の初めに、いまの注文を頼みに来た人の言葉を出す。
+function asked() {
+  const p = storyNow();
+  if (!p) { tell("", "帳面", ["最後のページまで、うまった。", "これからは、町の人の注文が来る。かなえたら、あなたの帳面に書いていく。"]); return; }
+  tell(state.ch === 0 ? INTRO : "", `${p.who}（帳面 ${state.ch + 1}/${STORY.length}）`, p.ask);
+}
+// 花畑の終わりに、かなえたかどうかで言葉を返す。かなえたら、帳面が1ページ進む。
+function answered() {
+  const p = storyNow();
+  if (!p) return false;
+  if (!orderDone) { tell("", p.who, [p.again]); return false; }
+  state.ch++;
+  tell("", p.who, p.thanks, "gold");
+  ledger();
+  sound((at) => { for (const [k, f] of [392, 523, 659, 784].entries()) ring(f, at + .5 + k * .16, .12); });
+  return true;
+}
+// 読み終えたページは、下の帳面でいつでも読み返せる。
+function ledger() {
+  const read = STORY.slice(0, state.ch);
+  $("ledger").hidden = !read.length;
+  $("ledger-count").textContent = `${state.ch}/${STORY.length}`;
+  $("pages").replaceChildren(...read.map((p, i) => {
+    const a = document.createElement("article");
+    const h = document.createElement("h3"); h.textContent = `${i + 1}. ${p.who}`;
+    a.append(h, ...[...p.ask, "　", ...p.thanks].map((t) => { const q = document.createElement("p"); q.textContent = t; return q; }));
+    return a;
+  }));
+}
 function hud() {
   $("score").textContent = total.toLocaleString("ja-JP");
   $("best").textContent = state.best.toLocaleString("ja-JP");
@@ -341,7 +417,8 @@ function finish() {
   newBest = total > state.best;
   if (newBest) { state.best = total; state.ghost = garden.map((f) => [Math.round(f.size * 10) / 10, f.kind === BIG ? KINDS.length : KINDS.indexOf(f.kind), f.edge ? 1 : 0, f.run]); }
   const bloomed = garden.filter((f) => f.size).length, edges = garden.filter((f) => f.edge).length;
-  say(`${newBest ? "いちばんの花畑！　" : ""}${bloomed}本咲いた${edges ? `　ぎりぎり${edges}本` : ""}`, newBest ? "gold" : "");
+  const page = answered();
+  say(page ? `帳面が1ページ進んだ（${state.ch}/${STORY.length}）${newBest ? "　いちばんの花畑！" : ""}` : `${newBest ? "いちばんの花畑！　" : ""}${bloomed}本咲いた${edges ? `　ぎりぎり${edges}本` : ""}`, page || newBest ? "gold" : "");
   hud(); book(); save();
 }
 // 終わった花畑は、左から1本ずつ鳴る。そのあとは、なぞって鳴らせる。破裂した所は鳴らない。
@@ -427,8 +504,10 @@ function race() {
   if (!state.ghost || !n || phase === "end") return;
   const d = (garden[n - 1].run ?? total) - state.ghost[n - 1][3];
   g.font = "700 24px system-ui, sans-serif"; g.textAlign = "center";
-  g.fillStyle = d > 0 ? "#ffd76e" : "#98a2b3";
-  g.fillText(d > 0 ? `いちばんより +${d.toLocaleString("ja-JP")}` : d === 0 ? "いちばんと同じ" : `いちばんまで あと${(-d).toLocaleString("ja-JP")}`, W / 2, 70);
+  const txt = d > 0 ? `いちばんより +${d.toLocaleString("ja-JP")}` : d === 0 ? "いちばんと同じ" : `いちばんまで あと${(-d).toLocaleString("ja-JP")}`;
+  g.strokeStyle = "rgba(16,20,24,.8)"; g.lineWidth = 5; g.lineJoin = "round"; g.strokeText(txt, W / 2, 70);
+  g.fillStyle = d > 0 ? "#ffd76e" : "#c4ccd8";
+  g.fillText(txt, W / 2, 70);
 }
 function bud() {
   const s = seed.size, warn = phase === "grow" && s >= seed.tell, [base, k] = seed.kind.bud ?? [12, .8], r = base + s * k;
@@ -444,14 +523,26 @@ function bud() {
   if (phase === "grow") { g.fillStyle = "#fff"; g.font = "700 24px system-ui, sans-serif"; g.textAlign = "center"; g.fillText(Math.round(s), x, y + 8); }
 }
 let clock = 0;
+// 空。帳面が進むほど夜が明けていき、最後のページをかなえると朝になる。
+const STARS = Array.from({ length: 28 }, (_, i) => [(i * 137.5) % W, 14 + ((i * 71) % 190), 1 + (i % 3) * .5]);
+const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+function sky() {
+  const k = Math.min(1, state.ch / STORY.length), warm = Math.max(0, k * 1.6 - .6);
+  const top = mix([20, 28, 40], [120, 170, 215], k ** 1.5), low = mix(mix([28, 38, 52], [70, 90, 130], k), [240, 178, 130], warm);
+  const sk = g.createLinearGradient(0, 0, 0, GROUND);
+  sk.addColorStop(0, `rgb(${top})`); sk.addColorStop(1, `rgb(${low})`);
+  g.fillStyle = sk; g.fillRect(-20, -20, W + 40, GROUND + 20);
+  for (const [x, y, r] of STARS) { const a = (1 - k) * .7 * (calm ? 1 : .6 + .4 * Math.sin(clock * 1.3 + x)); if (a > .02) oval(x, y, r, r, `rgba(255,255,240,${a})`); }
+}
 // 上の注文の札。満たすと金色になる。
 function ticket() {
   if (!order) return;
   const n = Math.min(order.need, order.count(garden));
-  const txt = orderDone ? `注文 ${order.text}　できた！` : `注文 ${order.text}　${n}/${order.need}`;
+  const from = `${storyNow()?.name ?? "町の人"}の注文`;
+  const txt = orderDone ? `${from} ${order.text}　できた！` : `${from} ${order.text}　${n}/${order.need}`;
   g.font = "700 22px system-ui, sans-serif"; g.textAlign = "center";
   const w = g.measureText(txt).width + 28;
-  g.fillStyle = orderDone ? "rgba(255,215,110,.25)" : "rgba(26,32,40,.85)"; g.fillRect(W / 2 - w / 2, 12, w, 34);
+  g.fillStyle = orderDone ? "rgba(70,56,20,.9)" : "rgba(26,32,40,.85)"; g.fillRect(W / 2 - w / 2, 12, w, 34);
   g.strokeStyle = orderDone ? "#ffd76e" : "#2a3a4e"; g.lineWidth = 2; g.strokeRect(W / 2 - w / 2, 12, w, 34);
   g.fillStyle = orderDone ? "#ffd76e" : "#e6edf5"; g.fillText(txt, W / 2, 37);
 }
@@ -459,6 +550,7 @@ function draw() {
   g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
   g.clearRect(0, 0, W, H);
   if (quake && !calm) g.translate(rnd(-12, 12) * quake, rnd(-12, 12) * quake);
+  sky();
   g.fillStyle = "#26352c"; g.fillRect(-20, GROUND, W + 40, H);
   for (let i = garden.length; i < SEEDS; i++) { g.fillStyle = "#1a2620"; g.beginPath(); const k = i === SEEDS - 1 ? 1.9 : 1; g.ellipse(slotX(i), GROUND + 12, 12 * k, 4 * k, 0, 0, 7); g.fill(); }
   state.ghost?.forEach(shade);
@@ -470,7 +562,8 @@ function draw() {
   if (phase === "ready" || phase === "grow") bud();
   if (phase === "end" && tune >= SEEDS && !strummed && garden.some((f) => f.size)) {
     g.fillStyle = "#e6edf5"; g.font = "700 24px system-ui, sans-serif"; g.textAlign = "center";
-    g.fillText(state.mute ? "花をなぞると、ゆれる" : "花をなぞると、鳴る", W / 2, 76);
+    const txt = state.mute ? "花をなぞると、ゆれる" : "花をなぞると、鳴る";
+    g.strokeStyle = "rgba(16,20,24,.8)"; g.lineWidth = 5; g.lineJoin = "round"; g.strokeText(txt, W / 2, 76); g.fillText(txt, W / 2, 76);
   }
   for (const b of bits) { g.globalAlpha = Math.min(1, b.life * 2); g.fillStyle = `hsl(${b.hue} 80% 70%)`; g.beginPath(); g.ellipse(b.x, b.y, b.r, b.r * .5, b.a, 0, 7); g.fill(); }
   g.globalAlpha = 1;
@@ -508,5 +601,5 @@ addEventListener("resize", fit);
 $("sound").checked = !state.mute;
 $("sound").addEventListener("change", (e) => { state.mute = e.target.checked ? 0 : 1; save(); wake(); if (out) out.gain.value = state.mute ? 0 : .5; });
 
-fit(); restart();
+fit(); ledger(); restart();
 requestAnimationFrame(frame);
