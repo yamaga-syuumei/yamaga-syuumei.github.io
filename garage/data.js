@@ -294,7 +294,7 @@ window.GAME_DATA = (function () {
       hp: 780, armor: 5, atk: 14, interval: 4.6, gold: 240, art: 'golgoda',
       salvo: { every: 15, mult: 1.9 },
       bnote: '15秒ごとに一斉射撃',
-      trait: '15秒ごとに一斉射撃。装甲6',
+      trait: '15秒ごとに一斉射撃。装甲5',
       trumps: [
         { id: 'tr_reserve', name: '予備弾倉', log: '砲塔の後ろが開いた。一斉射撃が早まる',
           effect: { salvoFaster: 0.55 } },
