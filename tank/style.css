@@ -403,6 +403,10 @@ button { font-family: inherit; }
 .tk-titlescreen p { margin: 0 0 8px; color: #f0e0c0; font-size: var(--fs-3); text-shadow: 0 1px 0 #12161a; }
 .tk-titlescreen .tk-btn { min-width: 132px; min-height: 40px; }
 .tk-titlescreen .tk-opt-confirm { max-width: 420px; }
+/* 作者の Steam 作品への案内。ボタンの下に小さく置く */
+.tk-promo { margin-top: 6px; font-size: var(--fs-1); color: #f0e0c0; text-decoration: none; line-height: 1.6; text-shadow: 0 1px 0 #12161a; }
+.tk-promo b { display: block; font-size: var(--fs-2); color: #f0c46a; }
+.tk-promo:hover, .tk-promo:focus-visible { outline: none; color: #fff3c4; text-decoration: underline; }
 
 /* ---------- 撃つボタン（スマホ） ---------- */
 .tk-firebtn { display: none; }

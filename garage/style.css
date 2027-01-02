@@ -1022,6 +1022,11 @@ html.no-motion .fx-got.is-in .fx-got-card, html.no-motion #st-gold.is-up, html.n
   color: rgba(244,228,208,.7); letter-spacing: .06em; pointer-events: none; }
 @media (max-width: 760px) { .gt-bounty { display: none; } }
 html.no-motion .gt-press, html.no-motion .gt-menu { animation: none; }
+/* 作者の Steam 作品への案内。メニューの下に小さく置く */
+.gt-promo { margin-top: 10px; font-size: var(--fs-1); color: rgba(244,228,208,.85); text-decoration: none; letter-spacing: .06em;
+  text-shadow: 0 1px 0 #1a1020, 0 0 8px rgba(26,16,32,.9); text-align: center; line-height: 1.6; }
+.gt-promo b { display: block; font-size: var(--fs-2); color: #ffd890; }
+.gt-promo:hover, .gt-promo:focus-visible { outline: none; color: #fff3c4; text-decoration: underline; }
 
 /* ---------- 質感 ----------
    画面は鉄の板、盤は滑り止めの縞鋼板、地図は砂地の地図。値（角丸・文字・動き）はトークンから選び、ここで足すのは色と模様だけ */
