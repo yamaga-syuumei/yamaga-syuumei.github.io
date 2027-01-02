@@ -772,3 +772,46 @@ body.verified #gate { display: none; }
   font-size: var(--fs-2); color: var(--ink-3);
   border-left: 3px solid var(--rule); padding-left: 12px; margin-top: 16px;
 }
+
+/* ==========================================================
+   今日の育つゲーム／はじめての1本（トップの最初の段）
+   ========================================================== */
+.today { display: grid; gap: 14px; grid-template-columns: 1.35fr 1fr; align-items: stretch; }
+.today .card { padding: 20px 22px; }
+.today-main { display: flex; flex-direction: column; gap: 6px; border-color: var(--theme); border-width: 2px; }
+.today-label {
+  font-size: var(--fs-2); font-weight: 800; letter-spacing: .06em; color: var(--theme);
+}
+.today-new {
+  display: inline-block; margin-left: 8px; font-size: var(--fs-1); font-weight: 800; letter-spacing: .04em;
+  color: #fff; background: var(--theme); border-radius: var(--r-pill); padding: 2px 10px; vertical-align: 1px;
+}
+.today-new[hidden] { display: none; }
+.today-day { font-family: var(--serif); font-size: var(--fs-6); font-weight: 600; }
+.today-day time { font-family: var(--sans); font-size: var(--fs-2); font-weight: 700; color: var(--amber); margin-left: 6px; }
+.today-aim { font-size: var(--fs-4); font-weight: 700; color: var(--ink); }
+.today-note { font-size: var(--fs-3); color: var(--ink-2); }
+.today-cta {
+  align-self: flex-start; margin-top: auto; padding: 7px 16px; border-radius: var(--r-1);
+  font-size: var(--fs-3); font-weight: 800; color: #fff; background: var(--theme);
+}
+a.today-main:hover .today-cta { background: var(--theme-dark); }
+.today-side { display: flex; flex-direction: column; gap: 10px; }
+.today-first { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.today-first .card-desc { margin-top: 2px; }
+.today-follow { display: flex; flex-wrap: wrap; gap: 8px; }
+.today-follow a {
+  font-size: var(--fs-2); font-weight: 700; text-decoration: none;
+  color: var(--ink-2); background: var(--bg-2);
+  border: 1px solid var(--rule); border-radius: var(--r-1); padding: 6px 12px;
+  transition: color var(--t), background var(--t), border-color var(--t);
+}
+.today-follow a:hover { color: #fff; background: var(--theme); border-color: var(--theme); }
+@media (max-width: 780px) {
+  .today { grid-template-columns: 1fr; }
+  .today-day { font-size: var(--fs-5); }
+}
+
+/* お知らせの行が作品へのリンクになっているとき */
+a.news-item:hover .news-body { color: var(--theme-dark); }
+a.news-item:hover .news-date { color: var(--theme); }

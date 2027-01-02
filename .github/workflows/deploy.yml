@@ -20,6 +20,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # 更新に追従する部分を作る（今日の育つゲーム、feed.xml、サイトマップの日付）
+      # 失敗しても公開は止めない。. 始まりを落とす前に走らせる
+      - run: python3 .github/build-extras.py . || true
+
       # 開発用のもの（dev ブロック・_ 始まり・. 始まり）を公開物から落とす
       - run: python3 .github/strip-dev.py .
 

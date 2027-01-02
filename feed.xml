@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ja">
+  <title>ヒノガタリの更新</title>
+  <subtitle>育つゲームの日誌、新作とお知らせ、開発ブログ</subtitle>
+  <link href="https://yamaga-syuumei.github.io/"/>
+  <link rel="self" href="https://yamaga-syuumei.github.io/feed.xml"/>
+  <id>https://yamaga-syuumei.github.io/</id>
+  <updated>2027-01-02T00:00:00+09:00</updated>
+  <author><name>山賀秀明</name></author>
+  <entry>
+    <title>育つゲーム 7日目：花を咲かせる理由を、点から人に変える。</title>
+    <link href="https://yamaga-syuumei.github.io/sodatsu/diary.html#day-7"/>
+    <id>https://yamaga-syuumei.github.io/sodatsu/diary.html#2027-01-02-76f0c8c4</id>
+    <updated>2027-01-02T00:00:00+09:00</updated>
+    <summary>今日は大改造です。花畑に、物語をつけました。</summary>
+  </entry>
+  <entry>
+    <title>ブログ：工場系ゲームを20本並べて、売れている作品の共通点を調べた</title>
+    <link href="https://yamaga-syuumei.github.io/blog/2027-01-02-factory-games.html"/>
+    <id>https://yamaga-syuumei.github.io/blog/2027-01-02-factory-games.html#2027-01-02-d4723e40</id>
+    <updated>2027-01-02T00:00:00+09:00</updated>
+    <summary>Steamの工場・自動化ゲーム20本の評価と仕組みを比べた話。量産できる設計、狭い場所の配置パズル、外からの圧力がヒット作に多かった。</summary>
+  </entry>
+  <entry>
+    <title>育つゲーム 6日目：いちばんの花畑と、1本ずつ競えるようにする。</title>
+    <link href="https://yamaga-syuumei.github.io/sodatsu/diary.html#day-6"/>
+    <id>https://yamaga-syuumei.github.io/sodatsu/diary.html#2026-12-29-8183537f</id>
+    <updated>2026-12-29T00:00:00+09:00</updated>
+    <summary>いちばんの花畑を、線だけの薄い影にして、同じ場所に出すようにしました。いまの花は、その手前に咲きます。影より小さく咲くと、影がはみ出して見えます。ぎりぎりだった花の影は金色です。</summary>
+  </entry>
+  <entry>
+    <title>育つゲーム 5日目：花畑の最後に、いちばん迷う1本を置く。</title>
+    <link href="https://yamaga-syuumei.github.io/sodatsu/diary.html#day-5"/>
+    <id>https://yamaga-syuumei.github.io/sodatsu/diary.html#2026-12-28-289cf741</id>
+    <updated>2026-12-28T00:00:00+09:00</updated>
+    <summary>10本目を、大つぼみにしました。ほかのつぼみの倍くらいまでふくらみ、うまく咲くと、画面の端で茎が曲がるほどの花になります。</summary>
+  </entry>
+  <entry>
+    <title>育つゲーム 4日目：はなす瞬間を気持ちよくして、咲かせた花畑で最後にひと遊びできるようにする。</title>
+    <link href="https://yamaga-syuumei.github.io/sodatsu/diary.html#day-4"/>
+    <id>https://yamaga-syuumei.github.io/sodatsu/diary.html#2026-12-27-8147c2b2</id>
+    <updated>2026-12-27T00:00:00+09:00</updated>
+    <summary>音をつけました。つぼみは、ふくらむほど高い音になり、震え始めると音も震えます。はなすと、その高さで花が鳴ります。</summary>
+  </entry>
+  <entry>
+    <title>育つゲーム 3日目：終わった花畑を、次の花畑を始める理由にする。</title>
+    <link href="https://yamaga-syuumei.github.io/sodatsu/diary.html#day-3"/>
+    <id>https://yamaga-syuumei.github.io/sodatsu/diary.html#2026-12-26-b59d6360</id>
+    <updated>2026-12-26T00:00:00+09:00</updated>
+    <summary>花畑が終わったら、来てくれたお客を1ぴきだけ、次の花畑に連れていけるようにしました。今度は1本目から手伝ってくれます。</summary>
+  </entry>
+  <entry>
+    <title>育つゲーム 2日目：「先に誰を呼ぼうか」と考えたくなるようにする。</title>
+    <link href="https://yamaga-syuumei.github.io/sodatsu/diary.html#day-2"/>
+    <id>https://yamaga-syuumei.github.io/sodatsu/diary.html#2026-12-25-bf4d8446</id>
+    <updated>2026-12-25T00:00:00+09:00</updated>
+    <summary>来たお客が、その花畑が終わるまで手伝ってくれるようにしました。ちょうがいれば咲くたびに10点。ことりがいれば、震え始めたつぼみがゆっくりふくらみます。手伝いの中身は、来るまで秘密です。</summary>
+  </entry>
+  <entry>
+    <title>育つゲーム 1日目：「次は違う咲かせ方をしてみよう」と思えるようにする。</title>
+    <link href="https://yamaga-syuumei.github.io/sodatsu/diary.html#day-1"/>
+    <id>https://yamaga-syuumei.github.io/sodatsu/diary.html#2026-12-24-97991ef8</id>
+    <updated>2026-12-24T00:00:00+09:00</updated>
+    <summary>咲かせ方によって、花畑にお客が来るようにしました。全部で8種類。まだ来ていないお客は影だけで見えて、来る条件が1つずつ出ます。一度来たお客は、次に開いた時も残っています。</summary>
+  </entry>
+  <entry>
+    <title>育つゲーム 0日目：何もない所から始める。</title>
+    <link href="https://yamaga-syuumei.github.io/sodatsu/diary.html#day-0"/>
+    <id>https://yamaga-syuumei.github.io/sodatsu/diary.html#2026-12-23-34f06dfc</id>
+    <updated>2026-12-23T00:00:00+09:00</updated>
+    <summary>ボタンを1つ置きました。押すと数が1増えます。まだ、押し続ける理由はありません。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：新作「プラグ＆フロー」をベータ版で公開しました。箱をワイヤーでつないでデータを流すと、流れに合わせて曲が鳴る配線ゲームです。ダイヤルアップから光回線へ、時代が進むほど網も音も育ちます。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-12-19-90334d8a</id>
+    <updated>2026-12-19T00:00:00+09:00</updated>
+    <summary>新作「プラグ＆フロー」をベータ版で公開しました。箱をワイヤーでつないでデータを流すと、流れに合わせて曲が鳴る配線ゲームです。ダイヤルアップから光回線へ、時代が進むほど網も音も育ちます。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：新作「Vampire Must Die: Chain Divine」をSteamで発売しました。吸血鬼の群れからクリスタルを守るタワーディフェンスです。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-11-30-3dd76273</id>
+    <updated>2026-11-30T00:00:00+09:00</updated>
+    <summary>新作「Vampire Must Die: Chain Divine」をSteamで発売しました。吸血鬼の群れからクリスタルを守るタワーディフェンスです。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：Steamで新作「Vampire Must Die: Chain Divine」のストアページを公開しました。吸血鬼の群れからクリスタルを守るタワーディフェンスで、11月発売予定です。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-11-01-c2667e47</id>
+    <updated>2026-11-01T00:00:00+09:00</updated>
+    <summary>Steamで新作「Vampire Must Die: Chain Divine」のストアページを公開しました。吸血鬼の群れからクリスタルを守るタワーディフェンスで、11月発売予定です。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：新作「ハンター向けのショップ」を公開しました。作って並べた品を身につけて、ハンターが荒野の賞金首を仕留めます。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-10-22-2c65e77b</id>
+    <updated>2026-10-22T00:00:00+09:00</updated>
+    <summary>新作「ハンター向けのショップ」を公開しました。作って並べた品を身につけて、ハンターが荒野の賞金首を仕留めます。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：「荒野の戦車乗り」をベータ 0.5 に作り直しました。賞金首の部位を剥いで車を組み、5つの地域を進みます。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-10-22-272d1a5c</id>
+    <updated>2026-10-22T00:00:00+09:00</updated>
+    <summary>「荒野の戦車乗り」をベータ 0.5 に作り直しました。賞金首の部位を剥いで車を組み、5つの地域を進みます。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：「錬金工場と魔法のお店」をベータ 1.2 にしました。1日の流れと研究の木が入り、タイトル画面とフェアリーのてびきを新しくしました。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-10-21-c920fcad</id>
+    <updated>2026-10-21T00:00:00+09:00</updated>
+    <summary>「錬金工場と魔法のお店」をベータ 1.2 にしました。1日の流れと研究の木が入り、タイトル画面とフェアリーのてびきを新しくしました。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：「錬金工場と魔法のお店」をベータ 1.1 にしました。盤面を夜の錬金台に作り直し、ホイールで拡大できるようにしました。初めて作った品は図鑑に載って紙吹雪で祝われ、所持金はスロットのように回ります。横では勇者の一行がドット絵で旅をしています。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-10-04-c51e5cda</id>
+    <updated>2026-10-04T00:00:00+09:00</updated>
+    <summary>「錬金工場と魔法のお店」をベータ 1.1 にしました。盤面を夜の錬金台に作り直し、ホイールで拡大できるようにしました。初めて作った品は図鑑に載って紙吹雪で祝われ、所持金はスロットのように回ります。横では勇者の一行がドット絵で旅をしています。</summary>
+  </entry>
+  <entry>
+    <title>サイト：トップに30秒の「ようこそ」映像を置きました。曲付きの2種類が、開くたびに入れ替わります。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-10-02-06c7d599</id>
+    <updated>2026-10-02T00:00:00+09:00</updated>
+    <summary>トップに30秒の「ようこそ」映像を置きました。曲付きの2種類が、開くたびに入れ替わります。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：「カラー・フュージョン」をベータ 1.2 にしました。プレイ中の曲が段と連鎖に合わせて楽器を重ね、融合の音も曲に乗って上っていきます。連鎖の節目の演出と、オプションの「動きの強さ」を足しました。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-09-30-d9a004c5</id>
+    <updated>2026-09-30T00:00:00+09:00</updated>
+    <summary>「カラー・フュージョン」をベータ 1.2 にしました。プレイ中の曲が段と連鎖に合わせて楽器を重ね、融合の音も曲に乗って上っていきます。連鎖の節目の演出と、オプションの「動きの強さ」を足しました。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：「コリジョン・シューティングスター」をベータ 0.6 にしました。ボス戦の曲が惑星を削るほど盛り上がり、最後は転調して攻め立てます。連撃の数と節目の演出、オプションの「動きの強さ」を足しました。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-09-30-d082e8a1</id>
+    <updated>2026-09-30T00:00:00+09:00</updated>
+    <summary>「コリジョン・シューティングスター」をベータ 0.6 にしました。ボス戦の曲が惑星を削るほど盛り上がり、最後は転調して攻め立てます。連撃の数と節目の演出、オプションの「動きの強さ」を足しました。</summary>
+  </entry>
+  <entry>
+    <title>作品：新作「サバンナの一日」を公開しました。ライオンや群れが暮らすサバンナを眺める作品です。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-09-27-f9ce4cdc</id>
+    <updated>2026-09-27T00:00:00+09:00</updated>
+    <summary>新作「サバンナの一日」を公開しました。ライオンや群れが暮らすサバンナを眺める作品です。</summary>
+  </entry>
+  <entry>
+    <title>作品：新作「サンゴ礁の一日」を公開しました。サメや魚の群れが泳ぐ海を眺める作品です。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-09-27-3a29a576</id>
+    <updated>2026-09-27T00:00:00+09:00</updated>
+    <summary>新作「サンゴ礁の一日」を公開しました。サメや魚の群れが泳ぐ海を眺める作品です。</summary>
+  </entry>
+  <entry>
+    <title>ブログ：サンゴ礁とサバンナの一日を、眺めるだけの作品にした</title>
+    <link href="https://yamaga-syuumei.github.io/blog/2026-09-27-pixel-habitat.html"/>
+    <id>https://yamaga-syuumei.github.io/blog/2026-09-27-pixel-habitat.html#2026-09-27-f9fa4ac8</id>
+    <updated>2026-09-27T00:00:00+09:00</updated>
+    <summary>生き物どうしが逃げたり隠れたりするピクセルアートを2本公開した話。Claudeに作ってもらい、動きを数字で見直した。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：新作「錬金工場と魔法のお店」を公開しました。掘って錬成して売る、送り道が交差できない工場ゲームです。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-09-24-b5ecddbd</id>
+    <updated>2026-09-24T00:00:00+09:00</updated>
+    <summary>新作「錬金工場と魔法のお店」を公開しました。掘って錬成して売る、送り道が交差できない工場ゲームです。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：新作「コリジョン・シューティングスター」をベータ0.5として公開しました。慣性で動く彗星を操り、体当たりで隕石を砕いて育つアクションです。惑星8体。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-09-21-1ee38032</id>
+    <updated>2026-09-21T00:00:00+09:00</updated>
+    <summary>新作「コリジョン・シューティングスター」をベータ0.5として公開しました。慣性で動く彗星を操り、体当たりで隕石を砕いて育つアクションです。惑星8体。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：「ワンストローク・ファクトリー」にBGMと効果音を入れました。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-09-20-a20407bf</id>
+    <updated>2026-09-20T00:00:00+09:00</updated>
+    <summary>「ワンストローク・ファクトリー」にBGMと効果音を入れました。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：「カラー・フュージョン」のBGMと効果音を増やしました。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-09-20-1cae916a</id>
+    <updated>2026-09-20T00:00:00+09:00</updated>
+    <summary>「カラー・フュージョン」のBGMと効果音を増やしました。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：新作「ワンストローク・ファクトリー」を公開しました。一筆書きでベルトを引く全30面のパズルです。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-09-18-29e813bd</id>
+    <updated>2026-09-18T00:00:00+09:00</updated>
+    <summary>新作「ワンストローク・ファクトリー」を公開しました。一筆書きでベルトを引く全30面のパズルです。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：「カラー・フュージョン」の手ごたえを調整しました。融合するたびに点が入り、色どうしの引き合いもはっきりしています。動作も軽くしました。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-09-17-78db91b7</id>
+    <updated>2026-09-17T00:00:00+09:00</updated>
+    <summary>「カラー・フュージョン」の手ごたえを調整しました。融合するたびに点が入り、色どうしの引き合いもはっきりしています。動作も軽くしました。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：「荒野の車載工房」のバランスを調整しました。これまでは最上階まで登り切るのが難しく、賞金首やボスがその時点の手持ちでは勝てない相手になっていました。雑魚との戦いでの消耗も抑えたので、走行が途中で終わりにくくなっています。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-09-16-c7596b74</id>
+    <updated>2026-09-16T00:00:00+09:00</updated>
+    <summary>「荒野の車載工房」のバランスを調整しました。これまでは最上階まで登り切るのが難しく、賞金首やボスがその時点の手持ちでは勝てない相手になっていました。雑魚との戦いでの消耗も抑えたので、走行が途中で終わりにくくなっています。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：「荒野の車載工房」を更新しました。敵は戦闘ごとに切り札を1枚隠し持っていて、こちらの装甲が半分を切ると使ってきます。同じ構成で同じ相手に挑んでも、毎回同じ戦いにはなりません。あわせて、どの補助部品がどの武器に効いているかを盤の上に描くようにしました。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-09-15-b4545d9f</id>
+    <updated>2026-09-15T00:00:00+09:00</updated>
+    <summary>「荒野の車載工房」を更新しました。敵は戦闘ごとに切り札を1枚隠し持っていて、こちらの装甲が半分を切ると使ってきます。同じ構成で同じ相手に挑んでも、毎回同じ戦いにはなりません。あわせて、どの補助部品がどの武器に効いているかを盤の上に描くようにしました。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：「荒野の車載工房」を大きく更新しました。組み上げた盤がそのまま戦闘画面に出て、撃った部品が光り、弾が減っていきます。敵は加速・回避・撃たれるほど硬くなるなど戦い方が違うので、相手によって強い構成が入れ替わります。賞金首に勝つと、代償付きの改造をひとつ選べます。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-09-14-3e2adb08</id>
+    <updated>2026-09-14T00:00:00+09:00</updated>
+    <summary>「荒野の車載工房」を大きく更新しました。組み上げた盤がそのまま戦闘画面に出て、撃った部品が光り、弾が減っていきます。敵は加速・回避・撃たれるほど硬くなるなど戦い方が違うので、相手によって強い構成が入れ替わります。賞金首に勝つと、代償付きの改造をひとつ選べます。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：新しいブラウザゲーム「カラー・フュージョン」をベータ1.0として公開しました。矢印をドラッグして光を飛ばし、同じ色をつなげて連鎖を伸ばすアクションパズルです。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-09-13-f7233f3c</id>
+    <updated>2026-09-13T00:00:00+09:00</updated>
+    <summary>新しいブラウザゲーム「カラー・フュージョン」をベータ1.0として公開しました。矢印をドラッグして光を飛ばし、同じ色をつなげて連鎖を伸ばすアクションパズルです。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：「荒野の車載工房」に新要素「熱」を追加しました。武器を密集させると熱がこもって隣まで回り込むため、寄せて固める配置が常に強いわけではなくなっています。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-09-10-2b9884fe</id>
+    <updated>2026-09-10T00:00:00+09:00</updated>
+    <summary>「荒野の車載工房」に新要素「熱」を追加しました。武器を密集させると熱がこもって隣まで回り込むため、寄せて固める配置が常に強いわけではなくなっています。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：「荒野の戦車乗り」に効果音とBGMを追加しました。ドット絵に続いて、音のあるゲームになりました。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-09-09-e3feb0b5</id>
+    <updated>2026-09-09T00:00:00+09:00</updated>
+    <summary>「荒野の戦車乗り」に効果音とBGMを追加しました。ドット絵に続いて、音のあるゲームになりました。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：「荒野の車載工房」に効果音とBGMを追加しました。無音だった戦闘に音が付きました。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-09-08-fd178113</id>
+    <updated>2026-09-08T00:00:00+09:00</updated>
+    <summary>「荒野の車載工房」に効果音とBGMを追加しました。無音だった戦闘に音が付きました。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：新しいブラウザゲーム「荒野の車載工房」をベータ0.1として公開しました。車体のグリッドに砲や機関を積んで戦車を組み、12階層を登るローグライクです。戦闘は自動で進み、勝敗は何をどこに置いたかで決まります。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-09-07-391c7d28</id>
+    <updated>2026-09-07T00:00:00+09:00</updated>
+    <summary>新しいブラウザゲーム「荒野の車載工房」をベータ0.1として公開しました。車体のグリッドに砲や機関を積んで戦車を組み、12階層を登るローグライクです。戦闘は自動で進み、勝敗は何をどこに置いたかで決まります。</summary>
+  </entry>
+  <entry>
+    <title>ブログ：置き方で勝敗が決まるブラウザゲームを作った</title>
+    <link href="https://yamaga-syuumei.github.io/blog/2026-09-07-garage.html"/>
+    <id>https://yamaga-syuumei.github.io/blog/2026-09-07-garage.html#2026-09-07-a71b5082</id>
+    <updated>2026-09-07T00:00:00+09:00</updated>
+    <summary>車体のグリッドに部品を敷き詰めて戦車を組む、backpack battles風のローグライク「荒野の車載工房」を公開した話。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：「荒野の戦車乗り」の見た目を一新しました。ドット絵のフィールドと、演出付きの戦闘に変わっています。あわせてサイトにファビコン（焚き火のアイコン）を付けました。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-09-05-c7c07dc2</id>
+    <updated>2026-09-05T00:00:00+09:00</updated>
+    <summary>「荒野の戦車乗り」の見た目を一新しました。ドット絵のフィールドと、演出付きの戦闘に変わっています。あわせてサイトにファビコン（焚き火のアイコン）を付けました。</summary>
+  </entry>
+  <entry>
+    <title>ブログ：「荒野の戦車乗り」をドット絵に描き直した</title>
+    <link href="https://yamaga-syuumei.github.io/blog/2026-09-05-tank-pixel-art.html"/>
+    <id>https://yamaga-syuumei.github.io/blog/2026-09-05-tank-pixel-art.html#2026-09-05-019f5ade</id>
+    <updated>2026-09-05T00:00:00+09:00</updated>
+    <summary>色付きの四角で組んでいたフィールドを、ドット絵とPhaserに置き換えた話。演出と効果音も足した。</summary>
+  </entry>
+  <entry>
+    <title>ゲーム：ブラウザゲーム「荒野の戦車乗り」をベータ0.1として公開しました。ブラウザだけで遊べます。</title>
+    <link href="https://yamaga-syuumei.github.io/news.html"/>
+    <id>https://yamaga-syuumei.github.io/news.html#2026-09-04-7d0693be</id>
+    <updated>2026-09-04T00:00:00+09:00</updated>
+    <summary>ブラウザゲーム「荒野の戦車乗り」をベータ0.1として公開しました。ブラウザだけで遊べます。</summary>
+  </entry>
+</feed>
