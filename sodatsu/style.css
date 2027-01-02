@@ -160,3 +160,4 @@ footer { padding: 16px; display: flex; gap: 24px; font-size: var(--fs-3); }
 .entry dl { margin: 0; }
 .entry dt { color: var(--dim); font-size: var(--fs-2); }
 .entry dd { margin: 0 0 8px; }
+#pages h3.vol { margin: 16px 0 0; color: var(--dim); font-size: var(--fs-2); text-align: center; }
